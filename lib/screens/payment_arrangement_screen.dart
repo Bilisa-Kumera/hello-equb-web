@@ -8,7 +8,6 @@ import 'package:helloequb/screens/join_ekub_detail.dart';
 import 'package:helloequb/screens/my_ekub_detail_screen.dart';
 import 'package:helloequb/screens/payment_screen.dart';
 import 'package:helloequb/utils/app_localizations.dart';
-import 'package:helloequb/utils/colors_constant.dart';
 import 'package:helloequb/utils/lang_constants.dart';
 import 'package:helloequb/utils/main_nav_helper.dart';
 import 'package:helloequb/utils/style_constants.dart';
@@ -689,7 +688,6 @@ class _PaymentArragementState extends State<PaymentArragement> {
                                   navigateToMainShell(context);
                                 }
                               },
-                            : () => Navigator.of(context).maybePop(),
                         child: Text(
                           AppKeys.cancel.tr(context),
                           style: AppTextStyles.poppins60014

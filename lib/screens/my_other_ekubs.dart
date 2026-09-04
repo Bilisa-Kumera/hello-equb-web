@@ -54,6 +54,7 @@ class _ActiveEqubsScreenState extends State<ActiveEqubsScreen>
   bool _hasFetchedInitial = false;
   bool _isBootstrapping = false;
   bool _isOpeningQuickPayment = false;
+  final Map<String, double> _totalPaidCache = {};
   final ScrollController _joinedListScrollController = ScrollController();
 
   @override

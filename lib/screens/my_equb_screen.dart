@@ -70,6 +70,7 @@ class PendingEqub {
     this.equbCategory,
     this.equbers,
     this.branch,
+    this.totalPaid,
     this.lastPaidRound = 0,
   });
 
@@ -185,6 +186,7 @@ class PendingEqub {
           ? List<Equber>.from(json['equbers'].map((x) => Equber.fromJson(x)))
           : null,
       branch: json['branch'] != null ? Branch.fromJson(json['branch']) : null,
+      totalPaid: json['totalPaid']?.toString() ?? json['total_paid']?.toString(),
       lastPaidRound: lastPaidRoundFromJson(json),
     );
   }

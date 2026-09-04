@@ -312,18 +312,18 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 Completer<void>? _firebaseInitCompleter;
 
 Future<void> _ensureFirebaseInitialized() async {
+  // If initialization is already in-progress or done, wait for it.
   if (_firebaseInitCompleter != null) {
     return _firebaseInitCompleter!.future;
   }
 
   _firebaseInitCompleter = Completer<void>();
 
-  try {
-    Firebase.app();
+  // Use Firebase.apps.isNotEmpty — safe check that does NOT call into native
+  // code and avoids triggering the FIRApp duplicate-app crash on iOS.
+  if (Firebase.apps.isNotEmpty) {
     _firebaseInitCompleter!.complete();
     return;
-  } catch (_) {
-    // Fall through to initialize.
   }
 
   try {
@@ -339,13 +339,18 @@ Future<void> _ensureFirebaseInitialized() async {
     _firebaseInitCompleter!.complete();
   } on FirebaseException catch (e) {
     if (e.code == 'duplicate-app') {
+      // Already initialized on native side — treat as success.
       _firebaseInitCompleter!.complete();
     } else {
       _firebaseInitCompleter!.completeError(e);
+      // Reset so future calls can retry.
+      _firebaseInitCompleter = null;
       rethrow;
     }
   } catch (e) {
     _firebaseInitCompleter!.completeError(e);
+    // Reset so future calls can retry.
+    _firebaseInitCompleter = null;
     rethrow;
   }
 }
