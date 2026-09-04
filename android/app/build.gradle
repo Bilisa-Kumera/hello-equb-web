@@ -68,20 +68,28 @@ android {
             if (keystoreExists) {
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
-                storeFile file(keystoreProperties['storeFile'])
+                def storeFilePath = keystoreProperties['storeFile']
+                if (storeFilePath) {
+                    def keystoreFile = file(storeFilePath)
+                    storeFile keystoreFile.isAbsolute() ? keystoreFile : rootProject.file(storeFilePath)
+                }
                 storePassword keystoreProperties['storePassword']
             }
         }
     }
 
-   buildTypes {
-    release {
-        signingConfig signingConfigs.debug
-        minifyEnabled true
-        shrinkResources true
-        proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+    buildTypes {
+        release {
+            if (keystoreExists && keystoreProperties['storeFile']) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
     }
-}
 
 }
 

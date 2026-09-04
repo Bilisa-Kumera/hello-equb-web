@@ -1,0 +1,8 @@
+# Example key.properties for Play Store release signing
+# Copy or rename this file to key.properties in the android/ directory
+# and fill in your release keystore details.
+
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=YOUR_KEY_ALIAS
+storeFile=/path/to/your/upload-keystore.jks

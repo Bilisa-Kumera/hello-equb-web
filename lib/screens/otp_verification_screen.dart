@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:helloequb/utils/colors_constant.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';
 import 'package:helloequb/core/api_url.dart';
 import 'package:helloequb/screens/reset_password.dart';
 import 'package:helloequb/screens/signup_screen.dart';
@@ -89,7 +89,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       Navigator.pop(context);
 
       if (response.statusCode == 200) {
-        widget.code = response.data['otp'];
+        widget.code = response.data['otp']?.toString() ?? '';
         startCountdown();
       }
     } catch (error) {
@@ -98,17 +98,19 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   }
 
   void _verifyOtp() {
-    if (_otpCode == widget.code && !widget.isForget) {
+    final enteredOtp = _otpCode.trim();
+    final expectedCode = widget.code.trim();
+    if (enteredOtp == expectedCode && !widget.isForget) {
       Navigator.push(
         context,
         MaterialPageRoute(
             builder: (context) =>
                 SignUpScreen(phoneNumber: widget.phoneNumber)),
       );
-    } else if (widget.isForget && _otpCode == widget.code) {
+    } else if (widget.isForget && enteredOtp == expectedCode) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => ResetPassword(otp: _otpCode)),
+        MaterialPageRoute(builder: (context) => ResetPassword(otp: enteredOtp)),
       );
     } else {
       setState(() {
@@ -168,7 +170,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               child: TextField(
                 controller: _otpController,
                 keyboardType: TextInputType.number,
-                maxLength: 4,
+                maxLength: 6,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
                 textAlign: TextAlign.center,
                 style: AppTextStyles.poppins40020.copyWith(color: AppColors.black),
                 decoration: const InputDecoration(
@@ -176,10 +181,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   border: UnderlineInputBorder(),
                   hintText: "Enter OTP",
                 ),
-                autofillHints: [], // Prevent autofill
+                autofillHints: const [], // Prevent autofill
                 onChanged: (value) {
                   setState(() {
                     _otpCode = value;
+                    if (showError) {
+                      showError = false;
+                    }
                   });
                 },
               ),

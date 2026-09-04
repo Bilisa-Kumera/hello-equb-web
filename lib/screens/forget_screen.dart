@@ -65,7 +65,7 @@ class _ForgetScreenState extends State<ForgetScreen> {
           context,
           MaterialPageRoute(
             builder: (context) => OtpVerificationScreen(
-              code: response.data['otp'],
+              code: response.data['otp']?.toString() ?? '',
               phoneNumber: phoneOrEmail,
               isForget: true,
             ),
