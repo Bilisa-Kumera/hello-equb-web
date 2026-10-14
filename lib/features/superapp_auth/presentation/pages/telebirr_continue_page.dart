@@ -19,7 +19,12 @@ import 'package:helloequb/utils/style_constants.dart';
 import 'package:helloequb/utils/getx_storage_custom.dart';
 
 SuperAppAuthRepositoryImpl _createSuperAppRepo(SuperAppAuthConfig cfg) {
-  final apiBase = cfg.apiBaseUrlOverride ?? '$baseUrl/';
+  final override = cfg.apiBaseUrlOverride;
+  final isGateway = override != null &&
+      (override.contains('/gateway') || override.contains('196.188.'));
+  final apiBase = (!isGateway && override != null && override.isNotEmpty)
+      ? override
+      : '$baseUrl/';
   return SuperAppAuthRepositoryImpl(
     apiBaseUrl: apiBase,
     tokenExchangePath: cfg.tokenExchangePath,
@@ -129,6 +134,25 @@ class _TelebirrTokenGateViewState extends State<_TelebirrTokenGateView> {
       return;
     }
 
+    // Check if already authenticated with an existing access token
+    final alreadyLoggedIn =
+        DataController().retrieveData<bool>('isLoggedIn') == true;
+    final existingToken =
+        DataController().retrieveData<String>('accessToken')?.trim() ?? '';
+    if (alreadyLoggedIn && existingToken.isNotEmpty) {
+      AppLogger.log('Telebirr: already logged in; redirecting to home');
+      DataController().storeData('isFromTelebirrMiniApp', true);
+      DataController().storeData('isCbeBirr', false);
+      _updateStep(0, _StepStatus.success, detail: 'Bridge connected');
+      _updateStep(1, _StepStatus.success, detail: 'Session active');
+      _updateStep(2, _StepStatus.success, detail: 'Already authenticated');
+      _updateStep(3, _StepStatus.success, detail: 'Redirecting to home');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      if (!mounted) return;
+      context.go('/home');
+      return;
+    }
+
     if (widget.cfg.merchantAppId.trim().isEmpty) {
       setState(() => _error =
           'Missing merchant app id (set MERCHANT_APP_ID via --dart-define).');
@@ -198,6 +222,9 @@ class _TelebirrTokenGateViewState extends State<_TelebirrTokenGateView> {
 
     // ── Step 3: navigate ──────────────────────────────────────────────────────
     _updateStep(3, _StepStatus.success, detail: 'Redirecting to home');
+    AppLogger.success('Telebirr: auto-login complete, navigating to /home');
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
     context.go('/home');
   }
 
@@ -678,8 +705,10 @@ class _TelebirrLogo extends StatelessWidget {
   }
 }
 
+class _DiagnosticsPanel extends StatelessWidget {
+  const _DiagnosticsPanel({required this.diag});
 
-  late final Map<String, String> diag;
+  final Map<String, String> diag;
 
   @override
   Widget build(BuildContext context) {
@@ -698,7 +727,7 @@ class _TelebirrLogo extends StatelessWidget {
       ),
     );
   }
-
+}
 
 // ─── Auth call inspector panel ────────────────────────────────────────────────
 

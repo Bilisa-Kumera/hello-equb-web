@@ -34,11 +34,15 @@ class SuperAppAuthConfig {
       return v;
     }
 
-    final apiBaseUrlOverride = normalizeBaseUrlOverride(
-      EnvConfig.superappBaseUrl.isNotEmpty
-          ? EnvConfig.superappBaseUrl
-          : EnvConfig.telebirrBaseUrl,
-    );
+    final rawBaseOverride = EnvConfig.superappBaseUrl.isNotEmpty
+        ? EnvConfig.superappBaseUrl
+        : EnvConfig.telebirrBaseUrl;
+    // Don't treat Telebirr/CBE payment gateways (e.g. 196.188.120.5 or /payment/gateway)
+    // as the Hello Equb API base URL.
+    final isGateway = rawBaseOverride.contains('/gateway') ||
+        rawBaseOverride.contains('196.188.');
+    final apiBaseUrlOverride =
+        isGateway ? null : normalizeBaseUrlOverride(rawBaseOverride);
 
     // These are paths relative to the API base URL (which in this project is
     // typically `${BASE_URL}/api/v1`). Override via --dart-define.

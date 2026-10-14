@@ -71,6 +71,8 @@ class _SplashScreenState extends State<SplashScreen> {
       );
       if (telebirrDetected) {
         AppLogger.success('Telebirr mini app detected first');
+        dataController.storeData('isFromTelebirrMiniApp', true);
+        dataController.storeData('isCbeBirr', false);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           _hasScheduledNavigation = true;
@@ -118,6 +120,8 @@ class _SplashScreenState extends State<SplashScreen> {
       }
 
       AppLogger.success('Telebirr bridge detected');
+      dataController.storeData('isFromTelebirrMiniApp', true);
+      dataController.storeData('isCbeBirr', false);
       if (dataController.retrieveData<bool>('isLoggedIn') != true) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;

@@ -19,6 +19,13 @@ class _TelebirrMiniAppDetectorWeb implements TelebirrMiniAppDetector {
     _cachedConsumerApp = _safeGet(win, 'consumerapp');
     if (_cachedConsumerApp != null) return true;
 
+    try {
+      if (js.context.hasProperty('consumerapp') && js.context['consumerapp'] != null) {
+        _cachedConsumerApp = js.context['consumerapp'];
+        return true;
+      }
+    } catch (_) {}
+
     final navigator = _safeGet(win, 'navigator');
     final ua = _safeGet(navigator, 'userAgent')?.toString().toLowerCase();
     return ua != null &&

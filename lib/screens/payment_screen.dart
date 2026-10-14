@@ -163,11 +163,29 @@ class _PaymentScreenState extends State<PaymentScreen> {
     }
     // Ensure runtime detection when possible (e.g., when navigated directly to payment)
     _detectCbeBirrBridge();
+    _detectTelebirrBridge();
     _amountController = TextEditingController(
       text:
           '${numberFormat.format(double.tryParse(widget.ekubAmount?.toString().replaceAll(',', '') ?? '0') ?? 0)} Birr',
     );
     _subscribeToTelebirrPaymentResults();
+  }
+
+  void _detectTelebirrBridge() {
+    try {
+      final detector = createTelebirrMiniAppDetector();
+      if (detector.isTelebirrMiniApp()) {
+        dataController.storeData('isFromTelebirrMiniApp', true);
+        dataController.storeData('isCbeBirr', false);
+        if (!_isFromTelebirrMiniApp) {
+          setState(() {
+            _isFromTelebirrMiniApp = true;
+            selectedIndex = 0;
+            selectedPaymentMethodId = 'telebirr';
+          });
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> _detectCbeBirrBridge() async {

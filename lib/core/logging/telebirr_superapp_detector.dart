@@ -42,7 +42,8 @@ class TelebirrDetectResult {
   bool get authSucceeded =>
       hasTelebirrBridge && error == null && token != null && token!.isNotEmpty;
 
-  bool get isTelebirrSuperApp => authSucceeded;
+  bool get isTelebirrSuperApp =>
+      hasTelebirrBridge && (error == null || error!.isEmpty);
 
   @override
   String toString() {

@@ -11,7 +11,7 @@ class DioDebugInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     AppLogger.log(
-      '$tag → ${options.method} ${options.baseUrl}${options.path}',
+      '$tag → ${options.method} ${options.uri}',
     );
     if (options.queryParameters.isNotEmpty) {
       AppLogger.log('$tag query: ${_safeJson(options.queryParameters)}');
@@ -28,7 +28,7 @@ class DioDebugInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     AppLogger.log(
-      '$tag ← ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.baseUrl}${response.requestOptions.path}',
+      '$tag ← ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.uri}',
     );
     AppLogger.log('$tag resp: ${_safeJson(_redactBody(response.data))}');
     handler.next(response);
@@ -38,7 +38,7 @@ class DioDebugInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final ro = err.requestOptions;
     AppLogger.error(
-      '$tag !! ${err.type} ${ro.method} ${ro.baseUrl}${ro.path} status=${err.response?.statusCode} msg=${err.message}',
+      '$tag !! ${err.type} ${ro.method} ${ro.uri} status=${err.response?.statusCode} msg=${err.message}',
     );
     if (err.response?.data != null) {
       AppLogger.error('$tag errBody: ${_safeJson(_redactBody(err.response?.data))}');
