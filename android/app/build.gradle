@@ -55,7 +55,7 @@ android {
 
     defaultConfig {
         applicationId "com.hello.equb"
-        minSdkVersion flutter.minSdkVersion
+        minSdkVersion 26
         targetSdk  36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
@@ -78,17 +78,12 @@ android {
         }
     }
 
-    buildTypes {
-        release {
-            if (keystoreExists && keystoreProperties['storeFile']) {
-                signingConfig signingConfigs.release
-            } else {
-                signingConfig signingConfigs.debug
-            }
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
+   buildTypes {
+    release {
+        signingConfig signingConfigs.release
+        minifyEnabled true
+        shrinkResources true
+        proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
     }
 
 }

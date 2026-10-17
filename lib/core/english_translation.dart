@@ -258,7 +258,7 @@ final Map<String, String> enUS = {
   "lbl_equb_confirmation": "Equb Confirmation",
   "lbl_description": "Description",
   "lbl_total_number_of_shares": "Total Number of Equbs",
-  "lbl_expected_amount": "Expected Ammount",
+  "lbl_expected_amount": "Expected Amount",
   "lbl_list_of_shares": "List of Equbs",
   "lbl_numbers": "No.",
   "lbl_ammount": "Ammount",
@@ -471,4 +471,38 @@ By using the Hello Equb app, you confirm that you have read, understood, and agr
   'view_payments': 'View Payments',
   'upload_receipt': 'Upload Receipt',
   'registering': 'Registering',
+
+  // Issue 2 — Mini-app payment
+  'lbl_pay_with_telebirr': 'Pay with Telebirr',
+
+  // Issue 3 — Payment clarity
+  'lbl_remaining_amount': 'Remaining Amount',
+  'lbl_already_paid': 'Already Paid',
+  'lbl_paying_now': 'Paying Now',
+  'lbl_expected_total': 'Expected Total',
+  'lbl_paid_for_this_round': 'Paid This Round',
+  'lbl_remaining_for_this_round': 'Remaining This Round',
+
+  // Issue 5 — Exceeded amount dialog
+  'lbl_amount_exceeds_expected': 'Amount Exceeds Expected',
+  'lbl_excess_amount': 'Excess Amount',
+  'lbl_paying_more_than_expected': 'You are paying more than the expected amount for this Equb. The expected total is {expected} ETB, but you are paying {paying} ETB.',
+  'lbl_paying_less_than_expected': 'You are paying less than the expected amount. The remaining balance will carry over.',
+  'lbl_do_you_want_to_continue': 'Do you want to continue?',
+
+  // Issue 6 — Transaction type
+  'lbl_transaction_type': 'Transaction Type',
+  'lbl_service_payment': 'Service Payment',
+  'lbl_full_share': 'Full Equb',
+  'lbl_half_share': 'Half Equb',
+  'lbl_quarter_share': 'Quarter Equb',
+  'lbl_full': 'Full',
+  'lbl_half': 'Half',
+  'lbl_quarter': 'Quarter',
+  'lbl_add_another_share': 'Add another Equb',
+  'lbl_share_amount': 'Equb Amount',
+  'lbl_cannot_join_again_partial':
+  'You already joined a half or quarter Equb. You cannot join again. Please go to Payments.',
+  'lbl_full_only_rejoin':
+  'You can only add another full Equb after joining with a full Equb.',
 };

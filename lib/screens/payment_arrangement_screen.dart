@@ -19,6 +19,7 @@ import 'package:helloequb/utils/lang_constants.dart';
 import 'package:helloequb/utils/main_nav_helper.dart';
 import 'package:helloequb/utils/secure_storage.dart';
 import 'package:helloequb/utils/style_constants.dart';
+import 'package:helloequb/core/telebirr/telebirr_mini_app_detector.dart';
 
 class PaymentArragement extends StatefulWidget {
   final String? ekubId;
@@ -118,6 +119,13 @@ class _PaymentArragementState extends State<PaymentArragement> {
     hasError = List.generate(options.length, (_) => false);
 
     totalTobePaid = _calculateTotal();
+
+    final detector = createTelebirrMiniAppDetector();
+    if (detector.isTelebirrMiniApp()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        validateAndContinue();
+      });
+    }
   }
 
   double _parseAmount(String value) =>
@@ -271,6 +279,8 @@ class _PaymentArragementState extends State<PaymentArragement> {
     } else {
       _showZeroTotalError = false;
     }
+
+    // Removing the blocking check for hasExceededError based on user request.
 
     if (hasValidationError) {
       setState(() {});
@@ -472,16 +482,25 @@ class _PaymentArragementState extends State<PaymentArragement> {
   }
 
   String _sharePercentageLabel(ListItem item) {
-    if (item.title == '1' || widget.type == 'payment') {
-      return '100%';
-    }
+    if (item.title == '1') return AppKeys.full.tr(context);
+    if (item.title == '1/2') return AppKeys.half.tr(context);
+    if (item.title == '1/4') return AppKeys.quarter.tr(context);
     final parts = item.title.split('/');
-    if (parts.length != 2) return '100%';
+    if (parts.length != 2) return AppKeys.full.tr(context);
     final numerator = double.tryParse(parts[0]) ?? 0;
     final denominator = double.tryParse(parts[1]) ?? 1;
-    if (denominator == 0) return '100%';
+    if (denominator == 0) return AppKeys.full.tr(context);
     final percentage = (numerator / denominator) * 100;
-    return '${percentage.toStringAsFixed(1)}%';
+    return shareLabelFromStake(percentage, context);
+  }
+
+  String _paymentShareLabel(int index) {
+    if (widget.selectedJoinOptions != null &&
+        index < widget.selectedJoinOptions!.length) {
+      return shareLabelFromStake(
+          widget.selectedJoinOptions![index].stake, context);
+    }
+    return AppKeys.full.tr(context);
   }
 
   Widget _amountStepButton({
@@ -606,7 +625,25 @@ class _PaymentArragementState extends State<PaymentArragement> {
                   ],
                 ),
               ),
-              if (isPayment && isLockedAtZero)
+              Container(
+                padding:
+                    EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8.r),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Text(
+                  isPayment
+                      ? _paymentShareLabel(index)
+                      : _sharePercentageLabel(item),
+                  style: AppTextStyles.poppins60011.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              if (isPayment && isLockedAtZero) ...[
+                SizedBox(width: 8.w),
                 Container(
                   padding:
                       EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
@@ -621,8 +658,9 @@ class _PaymentArragementState extends State<PaymentArragement> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                )
-              else if (isPayment && isSkipped)
+                ),
+              ] else if (isPayment && isSkipped) ...[
+                SizedBox(width: 8.w),
                 Container(
                   padding:
                       EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
@@ -636,22 +674,8 @@ class _PaymentArragementState extends State<PaymentArragement> {
                       color: Colors.grey.shade600,
                     ),
                   ),
-                )
-              else if (!isPayment)
-                Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Text(
-                    _sharePercentageLabel(item),
-                    style: AppTextStyles.badge.copyWith(
-                      color: AppColors.primary,
-                    ),
-                  ),
                 ),
+              ],
             ],
           ),
           SizedBox(height: 12.h),
@@ -850,6 +874,91 @@ class _PaymentArragementState extends State<PaymentArragement> {
                         ),
                       ],
                     ),
+                    if (widget.expectedAmount != null) ...[
+                      SizedBox(height: 8.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AppKeys.expectedTotal.tr(context),
+                            style: AppTextStyles.captionMuted,
+                          ),
+                          Text(
+                            '${numberFormat.format(widget.expectedAmount)} ETB',
+                            style: AppTextStyles.captionMuted,
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 4.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AppKeys.remainingAmount.tr(context),
+                            style: AppTextStyles.captionMuted,
+                          ),
+                          Text(
+                            '${numberFormat.format((widget.expectedAmount! - totalTobePaid).clamp(0, double.infinity))} ETB',
+                            style: AppTextStyles.captionMuted.copyWith(
+                              color: totalTobePaid > widget.expectedAmount! ? Colors.red : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (totalTobePaid > widget.expectedAmount!) ...[
+                        SizedBox(height: 6.h),
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.shade50,
+                            borderRadius: BorderRadius.circular(8.r),
+                            border: Border.all(color: Colors.blue.shade200),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.info_outline, size: 16, color: Colors.blue.shade800),
+                              SizedBox(width: 6.w),
+                              Expanded(
+                                child: Text(
+                                  '${AppKeys.excessAmount.tr(context)}: ${numberFormat.format(totalTobePaid - widget.expectedAmount!)} ETB',
+                                  style: AppTextStyles.captionMuted.copyWith(
+                                    color: Colors.blue.shade800,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ] else if (totalTobePaid > 0 && totalTobePaid < widget.expectedAmount!) ...[
+                        SizedBox(height: 6.h),
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.shade50,
+                            borderRadius: BorderRadius.circular(8.r),
+                            border: Border.all(color: Colors.blue.shade200),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.info_outline, size: 16, color: Colors.blue.shade700),
+                              SizedBox(width: 6.w),
+                              Expanded(
+                                child: Text(
+                                  AppKeys.payingLessThanExpected.tr(context),
+                                  style: AppTextStyles.captionMuted.copyWith(
+                                    color: Colors.blue.shade700,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
                     if (_showZeroTotalError) ...[
                       SizedBox(height: 6.h),
                       Text(

@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use, use_build_context_synchronously
+﻿// ignore_for_file: deprecated_member_use, use_build_context_synchronously
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -54,8 +54,8 @@ class _ActiveEqubsScreenState extends State<ActiveEqubsScreen>
   bool _hasFetchedInitial = false;
   bool _isBootstrapping = false;
   bool _isOpeningQuickPayment = false;
-  final Map<String, double> _totalPaidCache = {};
   final ScrollController _joinedListScrollController = ScrollController();
+  final Map<String, double> _totalPaidCache = {};
 
   @override
   void initState() {
@@ -623,6 +623,7 @@ class _ActiveEqubsScreenState extends State<ActiveEqubsScreen>
           roundAmount: p.equbAmount,
           isFullyPaid: isFullyPaid,
           maxPayableAmount: p.maxRemainingPayable(numberOfEqubers),
+          stake: p.stake,
         ));
         listItems.add(ListItem(
           title: p.lotteryNumber,

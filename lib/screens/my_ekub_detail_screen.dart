@@ -44,6 +44,7 @@ class ListItems {
   final bool isFullyPaid;
   /// Max ETB still owed for this lottery (e.g. until 105/105); caps + button.
   final double maxPayableAmount;
+  final double stake;
 
   ListItems({
     required this.title,
@@ -52,6 +53,7 @@ class ListItems {
     this.roundAmount = 0,
     this.isFullyPaid = false,
     this.maxPayableAmount = double.infinity,
+    this.stake = 100,
   });
 }
 
@@ -88,6 +90,7 @@ class User {
   final bool hasGuarantee, hasTakenEqub, hasClaimed;
   final double totalLotteryAmount, netLotteryAmount;
   final int round;
+  final double stake;
   User({
     required this.lotteryNumber,
     required this.equberUserId,
@@ -99,6 +102,7 @@ class User {
     required this.hasClaimed,
     required this.userFullName,
     required this.round,
+    this.stake = 100,
   });
   factory User.fromJson(Map<String, dynamic> json) => User(
         lotteryNumber: json['lotteryNumber'],
@@ -111,6 +115,7 @@ class User {
         hasClaimed: json['hasClaimed'],
         userFullName: json['userFullName'],
         round: json['round'],
+        stake: double.tryParse(json['stake']?.toString() ?? '100') ?? 100,
       );
 }
 
@@ -194,10 +199,24 @@ class PaymentResponse {
   }
 }
 
+String shareLabelFromStake(num? stake, [BuildContext? context]) {
+  final s = (stake ?? 100).toDouble();
+  if (context != null) {
+    if (s >= 99.5) return AppKeys.full.tr(context);
+    if ((s - 50).abs() < 0.5) return AppKeys.half.tr(context);
+    if ((s - 25).abs() < 0.5) return AppKeys.quarter.tr(context);
+  }
+  if (s >= 99.5) return 'Full';
+  if ((s - 50).abs() < 0.5) return 'Half';
+  if ((s - 25).abs() < 0.5) return 'Quarter';
+  return '${s.toStringAsFixed(s.truncateToDouble() == s ? 0 : 1)}%';
+}
+
 class Payment {
   final String name, id, lotteryNumber, equbersId;
   final int totalPaid, paidRound;
   final double amountPaid, equbAmount;
+  final double stake;
   final bool paid, isGroup, fullyPaid;
   final Request? request;
   Payment({
@@ -211,6 +230,7 @@ class Payment {
     required this.equbAmount,
     required this.paid,
     required this.isGroup,
+    this.stake = 100,
     this.fullyPaid = false,
     this.request,
   });
@@ -235,6 +255,7 @@ class Payment {
             ? 0.0
             : double.parse(
                 double.parse(json['equbAmount'].toString()).toStringAsFixed(2)),
+        stake: double.tryParse(json['stake']?.toString() ?? '100') ?? 100,
         paid: json['paid'] == true,
         isGroup: json['isGroup'] == true,
         fullyPaid: json['fullyPaid'] == true,
@@ -1331,6 +1352,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
         roundAmount: p.equbAmount,
         isFullyPaid: isFullyPaid,
         maxPayableAmount: p.maxRemainingPayable(numberOfEqubers),
+        stake: p.stake,
       ));
       listItems.add(ListItem(
         title: p.lotteryNumber,
@@ -1546,6 +1568,8 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
           _buildNextRoundRow(),
           const SizedBox(height: 16),
           _buildMakePaymentButton(),
+          const SizedBox(height: 12),
+          _buildRemainingToFillCard(),
           const SizedBox(height: 20),
           _buildCurrentRoundHeader(),
           const SizedBox(height: 12),
@@ -1562,7 +1586,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
           else if (_payments.isEmpty)
             _buildEmptyState()
           else
-            ..._payments.map((item) => _buildPaymentCard(item)).toList(),
+            ..._payments.map((item) => _buildPaymentCard(item)),
           const SizedBox(height: 24),
         ],
       ),
@@ -1617,6 +1641,65 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
     );
   }
 
+  /// Total still owed across all lottery spots: Σ (equbAmount × rounds − paid).
+  double get _remainingToFillEqub {
+    final rounds =
+        _totalEqubRounds > 0 ? _totalEqubRounds : widget.ekubCycle;
+    if (rounds <= 0 || _payments.isEmpty) return 0;
+    return _payments.fold<double>(
+      0,
+      (sum, p) => sum + p.maxRemainingPayable(rounds),
+    );
+  }
+
+  Widget _buildRemainingToFillCard() {
+    final remaining = _remainingToFillEqub;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: AppColors.vibrantGreen.withOpacity(0.12),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.account_balance_wallet_outlined,
+              color: AppColors.vibrantGreen,
+              size: 16,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              AppKeys.remainingAmount.tr(context),
+              style: AppTextStyles.poppins50012
+                  .copyWith(color: const Color(0xFF888888)),
+            ),
+          ),
+          Text(
+            '${numberFormat.format(remaining)} ETB',
+            style: AppTextStyles.poppins70014
+                .copyWith(color: const Color(0xFF1DB954)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCurrentRoundHeader() {
     return Row(
       children: [
@@ -1646,9 +1729,11 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
     final bool isPaid = item.amountPaid == item.equbAmount &&
         item.paidRound >= int.parse(ekubRound ?? '0');
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
+    return GestureDetector(
+      onTap: () => _showLotteryDetailBottomSheet(context, item),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
@@ -1698,50 +1783,172 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
                 ],
               ),
             ),
-            const SizedBox(width: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-               
-                Text(
-                  '${item.paidRound}',
-                  style: AppTextStyles.poppins70024.copyWith(
-                    color: AppColors.primary,
-                    height: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 4),
-
-                 Text(
-                  AppKeys.lastPaidRound.tr(context),
-                  style: AppTextStyles.poppins40011.copyWith(
-                    color: Colors.grey[600],
-                    height: 1.2,
-                  ),
-                ),
-                if (widget.ekubRequest && !item.isGroup)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: GestureDetector(
-                      onTap: () => showBeautifulInputDialog(context, item.id,
-                          itemName: item.request?.itemName,
-                          amount: item.request?.amount,
-                          reason: item.request?.description,
-                          requestId: item.request?.id),
-                      child: Text(
-                        'Request',
-                        style: AppTextStyles.poppins40011.copyWith(
-                            color: AppColors.primary,
-                            decoration: TextDecoration.underline),
-                      ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${item.paidRound}',
+                    style: AppTextStyles.poppins70024.copyWith(
+                      color: AppColors.primary,
+                      height: 1.1,
                     ),
                   ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    AppKeys.lastPaidRound.tr(context),
+                    style: AppTextStyles.poppins40011.copyWith(
+                      color: Colors.grey[600],
+                      height: 1.2,
+                    ),
+                  ),
+                  if (widget.ekubRequest && !item.isGroup)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: GestureDetector(
+                        onTap: () => showBeautifulInputDialog(context, item.id,
+                            itemName: item.request?.itemName,
+                            amount: item.request?.amount,
+                            reason: item.request?.description,
+                            requestId: item.request?.id),
+                        child: Text(
+                          'Request',
+                          style: AppTextStyles.poppins40011.copyWith(
+                              color: AppColors.primary,
+                              decoration: TextDecoration.underline),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-            const Spacer(),
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Text(
+                shareLabelFromStake(item.stake, context),
+                style: AppTextStyles.poppins60011
+                    .copyWith(color: AppColors.primary),
+              ),
+            ),
           ],
         ),
       ),
+    ),
+    );
+  }
+
+  void _showLotteryDetailBottomSheet(BuildContext context, Payment item) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 24),
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(Icons.receipt_long_rounded, color: AppColors.primary, size: 28),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Payment Details',
+                          style: AppTextStyles.poppins70018.copyWith(color: AppColors.primary),
+                        ),
+                        Text(
+                          '${AppKeys.lottery.tr(context)} ${item.lotteryNumber}',
+                          style: AppTextStyles.poppins40014.copyWith(color: Colors.grey[600]),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF7F8FA),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    _buildDetailRow('Total Paid Overall', '${numberFormat.format(item.paidRound * item.equbAmount)} ETB', isHighlight: true, valueColor: AppColors.earthySuccessGreen),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 32),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    elevation: 0,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                  child: Text('Close', style: AppTextStyles.poppins60016.copyWith(color: Colors.white)),
+                ),
+              ),
+              SizedBox(height: MediaQuery.of(context).padding.bottom),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value, {bool isHighlight = false, Color? valueColor}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.poppins40014.copyWith(color: Colors.grey[600]),
+        ),
+        Text(
+          value,
+          style: isHighlight 
+              ? AppTextStyles.poppins70016.copyWith(color: valueColor ?? AppColors.primary)
+              : AppTextStyles.poppins60014.copyWith(color: valueColor ?? Colors.black87),
+        ),
+      ],
     );
   }
 
@@ -1908,7 +2115,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
           Text(
             'No winner for this round',
             textAlign: TextAlign.center,
-            style: AppTextStyles.poppins70020.copyWith(color: Color(0xFF1F2937)),
+            style: AppTextStyles.poppins70020.copyWith(color: const Color(0xFF1F2937)),
           ),
           const SizedBox(height: 8),
           Text(
@@ -2098,7 +2305,7 @@ class _CountdownBox extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(label,
-              style: AppTextStyles.poppins50011.copyWith(color: Color(0xFF888888))),
+              style: AppTextStyles.poppins50011.copyWith(color: const Color(0xFF888888))),
         ],
       ),
     );
@@ -2141,9 +2348,9 @@ class _InfoPill extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    style: AppTextStyles.poppins50011.copyWith(color: Color(0xFF888888))),
+                    style: AppTextStyles.poppins50011.copyWith(color: const Color(0xFF888888))),
                 Text(value,
-                    style: AppTextStyles.poppins70014.copyWith(color: Color(0xFF1DB954))),
+                    style: AppTextStyles.poppins70014.copyWith(color: const Color(0xFF1DB954))),
               ],
             ),
           ],

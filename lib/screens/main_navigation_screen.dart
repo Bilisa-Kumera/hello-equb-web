@@ -49,6 +49,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     });
   }
 
+  @override
+  void didUpdateWidget(covariant MainNavigationScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialIndex == widget.initialIndex) return;
+
+    final showMyEqub = kIsWeb ||
+        (DataController().retrieveData<bool>('hasJoinedEqubs') ?? false);
+    final resolvedIndex = widget.initialIndex.clamp(0, showMyEqub ? 2 : 1);
+
+    if (_currentIndex != resolvedIndex) {
+      setState(() => _currentIndex = resolvedIndex);
+    }
+  }
+
   Future<void> _maybeShowAppPromo() async {
     if (_appPromoChecked || !mounted) return;
     _appPromoChecked = true;
