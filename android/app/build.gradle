@@ -61,7 +61,7 @@ android {
         versionName flutterVersionName
         multiDexEnabled true
     }
-
+}
 
     signingConfigs {
         release {
