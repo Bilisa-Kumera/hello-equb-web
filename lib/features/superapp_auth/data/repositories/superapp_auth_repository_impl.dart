@@ -1,3 +1,4 @@
+import 'package:helloequb/core/api_url.dart';
 import 'package:helloequb/core/network/dio_factory.dart';
 import 'package:helloequb/core/network/dio_debug_interceptor.dart';
 import 'package:helloequb/core/network/dio_error_formatter.dart';
@@ -253,6 +254,8 @@ class SuperAppAuthRepositoryImpl implements SuperAppAuthRepository {
         await SecureStorageHelper.saveUserId(userId);
       }
       persistedPhoneNumber = _persistUserIdentity(user);
+      _dataController.storeData('profile', user);
+      AppLogger.log('User profile cached from login payload');
     } else if (phoneNumber != null && phoneNumber.isNotEmpty) {
       _dataController.storeData('phoneNumber', phoneNumber);
       persistedPhoneNumber = phoneNumber;
@@ -263,23 +266,35 @@ class SuperAppAuthRepositoryImpl implements SuperAppAuthRepository {
       persistedPhoneNumber = payloadPhoneNumber;
     }
 
-    try {
-      final authedDio = _dioFactory.createAuthedDio(baseUrl: _apiBaseUrl);
-      if (AppLogger.enabled) {
-        authedDio.interceptors.add(DioDebugInterceptor(tag: 'SuperAppProfile'));
+    if (user == null) {
+      try {
+        final profileBaseUrl = (_apiBaseUrl.contains('payment/gateway') ||
+                _apiBaseUrl.contains('196.188.'))
+            ? '$baseUrl/'
+            : _apiBaseUrl;
+        final authedDio = _dioFactory.createAuthedDio(
+          baseUrl: profileBaseUrl,
+          connectTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 4),
+        );
+        if (AppLogger.enabled) {
+          authedDio.interceptors.add(DioDebugInterceptor(tag: 'SuperAppProfile'));
+        }
+        final authedRemote = SuperAppAuthRemoteDataSource(
+          dio: authedDio,
+          tokenExchangePath: _tokenExchangePath,
+          profilePath: _profilePath,
+        );
+        final profile = await authedRemote
+            .fetchProfile()
+            .timeout(const Duration(seconds: 4));
+        _dataController.storeData('profile', profile);
+        persistedPhoneNumber =
+            _persistProfileIdentity(profile) ?? persistedPhoneNumber;
+        AppLogger.log('profile fetched and cached');
+      } catch (e) {
+        AppLogger.warn('profile fetch skipped/failed after login: $e');
       }
-      final authedRemote = SuperAppAuthRemoteDataSource(
-        dio: authedDio,
-        tokenExchangePath: _tokenExchangePath,
-        profilePath: _profilePath,
-      );
-      final profile = await authedRemote.fetchProfile();
-      _dataController.storeData('profile', profile);
-      persistedPhoneNumber =
-          _persistProfileIdentity(profile) ?? persistedPhoneNumber;
-      AppLogger.log('profile fetched and cached');
-    } catch (e) {
-      AppLogger.warn('profile fetch skipped/failed after login: $e');
     }
 
     if (persistCbeBirrPhone &&
