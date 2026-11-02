@@ -18,6 +18,48 @@
     } catch (_) {}
   }
 
+  // Ensure the page title is always "Hello Equb" so SuperApp container displays "Hello Equb"
+  // instead of falling back to the raw URL in the native navigation bar.
+  function syncSuperAppTitle() {
+    var APP_TITLE = "Hello Equb";
+    try {
+      if (document.title !== APP_TITLE) {
+        document.title = APP_TITLE;
+      }
+    } catch (_) {}
+
+    try {
+      if (global.consumerapp && typeof global.consumerapp.evaluate === "function") {
+        global.consumerapp.evaluate(JSON.stringify({
+          functionName: "js_fun_set_title",
+          params: { title: APP_TITLE }
+        }));
+      }
+    } catch (_) {}
+
+    try {
+      if (global.xm && typeof global.xm.native === "function") {
+        global.xm.native("setNavigationBarTitle", { title: APP_TITLE });
+      }
+    } catch (_) {}
+  }
+
+  try {
+    syncSuperAppTitle();
+    global.addEventListener("load", syncSuperAppTitle);
+    global.addEventListener("popstate", syncSuperAppTitle);
+    global.addEventListener("hashchange", syncSuperAppTitle);
+
+    var titleTag = document.querySelector("title");
+    if (titleTag && typeof MutationObserver !== "undefined") {
+      new MutationObserver(function () {
+        if (!document.title || document.title.indexOf("http") === 0 || document.title.indexOf("app.hello-equb.com") !== -1) {
+          syncSuperAppTitle();
+        }
+      }).observe(titleTag, { subtree: true, characterData: true, childList: true });
+    }
+  } catch (_) {}
+
   // Default navigation fallback for hosts without a custom handler.
   // Redirects to the app's login route. Modify `SUPERAPP_LOGIN_PATH` if needed.
   var SUPERAPP_LOGIN_PATH = '/#/login';

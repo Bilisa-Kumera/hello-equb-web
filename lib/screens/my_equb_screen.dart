@@ -197,6 +197,7 @@ class PendingEqub {
       branch: json['branch'] is Map
           ? Branch.fromJson(Map<String, dynamic>.from(json['branch']))
           : null,
+      totalPaid: json['totalPaid']?.toString() ?? json['total_paid']?.toString(),
       lastPaidRound: lastPaidRoundFromJson(json),
     );
   }

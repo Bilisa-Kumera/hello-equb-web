@@ -7,6 +7,7 @@ import 'package:helloequb/core/env_config.dart';
 import 'package:helloequb/core/cbebirr_plus/cbebirr_plus_bridge.dart';
 import 'package:helloequb/core/logging/app_logger.dart';
 import 'package:helloequb/features/superapp_auth/config/superapp_auth_config.dart';
+import 'package:helloequb/utils/getx_storage_custom.dart';
 import 'package:helloequb/utils/style_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,6 +72,8 @@ class _SuperAppDebugOverlayState extends State<SuperAppDebugOverlay> {
     AppLogger.log('Telebirr Detect Result: $result');
 
     if (result.hasTelebirrBridge) {
+      DataController().storeData('isFromTelebirrMiniApp', true);
+      DataController().storeData('isCbeBirr', false);
       AppLogger.success(
         'Telebirr detect final | result=bridge_found | stage=${result.stage ?? 'unknown'} | location=${result.location ?? 'unknown'}',
       );

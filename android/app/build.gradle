@@ -65,14 +65,18 @@ android {
         versionName flutterVersionName
         multiDexEnabled true
     }
-
+}
 
     signingConfigs {
         release {
             if (hasValidReleaseKey) {
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
-                storeFile file(keystoreProperties['storeFile'])
+                def storeFilePath = keystoreProperties['storeFile']
+                if (storeFilePath) {
+                    def keystoreFile = file(storeFilePath)
+                    storeFile keystoreFile.isAbsolute() ? keystoreFile : rootProject.file(storeFilePath)
+                }
                 storePassword keystoreProperties['storePassword']
             }
         }
@@ -85,7 +89,6 @@ android {
         shrinkResources true
         proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
     }
-}
 
 }
 

@@ -3,6 +3,7 @@
 import 'dart:js' as js;
 
 import 'package:helloequb/core/logging/app_logger.dart';
+import 'package:helloequb/utils/getx_storage_custom.dart';
 
 import 'telebirr_superapp_detector.dart';
 
@@ -78,11 +79,18 @@ Future<TelebirrDetectResult> detectTelebirrSuperApp({
       'Telebirr detect step=bridge.evaluate.lookup | location=$location | result=window.consumerapp.evaluate found',
     );
 
-    return const TelebirrDetectResult(
+    DataController().storeData('isFromTelebirrMiniApp', true);
+    DataController().storeData('isCbeBirr', false);
+
+    final savedToken = DataController().retrieveData<String>('accessToken')?.trim();
+    final hasToken = savedToken != null && savedToken.isNotEmpty;
+
+    return TelebirrDetectResult(
       isWeb: true,
       hasConsumerApp: true,
       hasEvaluateFunction: true,
-      authCalled: false,
+      authCalled: hasToken,
+      token: hasToken ? savedToken : null,
       stage: 'bridge.evaluate.lookup',
       location: location,
       result: 'success.bridge_found',

@@ -240,11 +240,13 @@ class _LoginScreenWithPinState extends State<LoginScreenWithPin> {
 
       if (e.type == DioErrorType.connectionError) {
         message = "Unable to connect to server";
+      } else if (e.response?.data is Map && e.response?.data['status'] == 'fail') {
+        message = e.response?.data['message'] ?? "Login failed";
       } else if (e.response?.statusCode == 400) {
-        if (e.response?.data['status'] == 'fail') {
-          message = e.response?.data['message'];
+        if (e.response?.data != null && e.response?.data['errors'] != null && e.response?.data['errors'].isNotEmpty) {
+          message = e.response?.data['errors'][0]['msg'] ?? "Bad request";
         } else {
-          message = e.response?.data['errors'][0]['msg'];
+          message = "Bad request";
         }
       } else if (e.response?.statusCode == 401) {
         message = "Invalid credentials";

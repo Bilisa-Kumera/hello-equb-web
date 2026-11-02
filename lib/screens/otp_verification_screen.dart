@@ -4,7 +4,6 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:helloequb/utils/colors_constant.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:helloequb/core/api_url.dart';
 import 'package:helloequb/screens/reset_password.dart';
 import 'package:helloequb/screens/signup_screen.dart';
@@ -18,7 +17,7 @@ class OtpVerificationScreen extends StatefulWidget {
   final String phoneNumber;
   final bool isForget;
 
-  OtpVerificationScreen({
+  const OtpVerificationScreen({
     super.key,
     required this.phoneNumber,
     required this.isForget,
@@ -250,10 +249,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   border: UnderlineInputBorder(),
                   hintText: "Enter OTP",
                 ),
-                autofillHints: [], // Prevent autofill
+                autofillHints: const [], // Prevent autofill
                 onChanged: (value) {
                   setState(() {
                     _otpCode = value;
+                    if (showError) {
+                      showError = false;
+                    }
                   });
                 },
               ),

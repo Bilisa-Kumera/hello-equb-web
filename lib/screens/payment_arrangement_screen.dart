@@ -1,14 +1,23 @@
 // ignore_for_file: must_be_immutable, deprecated_member_use
 
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:helloequb/utils/colors_constant.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:helloequb/core/api_url.dart';
+import 'package:helloequb/core/logging/app_logger.dart';
+import 'package:helloequb/core/telebirr/telebirr_mini_app_detector.dart';
 import 'package:helloequb/screens/join_ekub_detail.dart';
 import 'package:helloequb/screens/my_ekub_detail_screen.dart';
 import 'package:helloequb/screens/payment_screen.dart';
 import 'package:helloequb/utils/app_localizations.dart';
+import 'package:helloequb/utils/getx_storage_custom.dart';
 import 'package:helloequb/utils/lang_constants.dart';
+import 'package:helloequb/utils/main_nav_helper.dart';
+import 'package:helloequb/utils/secure_storage.dart';
 import 'package:helloequb/utils/style_constants.dart';
 import 'package:helloequb/core/telebirr/telebirr_mini_app_detector.dart';
 
@@ -58,10 +67,31 @@ class _PaymentArragementState extends State<PaymentArragement> {
   List<bool> hasError = [];
   bool _isContinuing = false;
   bool _showZeroTotalError = false;
+  bool _isFromTelebirrMiniApp = false;
+  final DataController _dataController = DataController();
+
+  bool _detectIsTelebirrSuperApp() {
+    if (!kIsWeb) return false;
+    if (_dataController.retrieveData<bool>('isFromTelebirrMiniApp') == true) {
+      return true;
+    }
+    try {
+      final detector = createTelebirrMiniAppDetector();
+      if (detector.isTelebirrMiniApp()) {
+        _dataController.storeData('isFromTelebirrMiniApp', true);
+        _dataController.storeData('isCbeBirr', false);
+        return true;
+      }
+    } catch (e) {
+      AppLogger.warn('Error checking Telebirr mini-app detector: $e');
+    }
+    return false;
+  }
 
   @override
   void initState() {
     super.initState();
+    _isFromTelebirrMiniApp = _detectIsTelebirrSuperApp();
 
     if (widget.selectedJoinOption == null && widget.lotteries != null) {
       widget.selectedJoinOption =
@@ -353,123 +383,23 @@ class _PaymentArragementState extends State<PaymentArragement> {
       return;
     }
 
-    // --- Issue 5: Show descriptive dialog when amount exceeds expected ---
-    if (widget.expectedAmount != null && total > widget.expectedAmount!) {
-      final detector = createTelebirrMiniAppDetector();
-      if (!detector.isTelebirrMiniApp()) {
-        final excess = total - widget.expectedAmount!;
-        final shouldContinue = await showDialog<bool>(
-          context: context,
-          barrierDismissible: false,
-          builder: (_) => AlertDialog(
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
-            title: Row(
-              children: [
-              Icon(Icons.info_outline,
-                  color: Colors.blue.shade700, size: 28),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Text(
-                  AppKeys.amountExceedsExpected.tr(context),
-                  style: AppTextStyles.poppins60014.copyWith(
-                    color: Colors.blue.shade800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppKeys.payingMoreThanExpected
-                    .tr(context)
-                    .replaceAll('{expected}',
-                        numberFormat.format(widget.expectedAmount))
-                    .replaceAll('{paying}',
-                        numberFormat.format(total)),
-                style: AppTextStyles.captionMuted.copyWith(
-                  color: Colors.grey.shade700,
-                  height: 1.5,
-                ),
-              ),
-              SizedBox(height: 16.h),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(12.w),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(8.r),
-                  border: Border.all(
-                      color: Colors.blue.shade200),
-                ),
-                child: Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      AppKeys.excessAmount.tr(context),
-                      style: AppTextStyles.poppins60013.copyWith(
-                        color: Colors.blue.shade800,
-                      ),
-                    ),
-                    Text(
-                      '${numberFormat.format(excess)} ETB',
-                      style: AppTextStyles.poppins70014.copyWith(
-                        color: Colors.blue.shade800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 12.h),
-              Text(
-                AppKeys.doYouWantToContinue.tr(context),
-                style: AppTextStyles.poppins60013,
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(
-                AppKeys.cancel.tr(context),
-                style: AppTextStyles.poppins60013.copyWith(
-                  color: Colors.grey.shade600,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-              ),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(
-                AppKeys.lblContinue.tr(context),
-                style: AppTextStyles.poppins60013.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-
-      if (shouldContinue != true) {
-        return;
-      }
-      }
-    }
-
-    _isContinuing = true;
+    setState(() => _isContinuing = true);
 
     if (!mounted) return;
+
+    final bool isTelebirr = _isFromTelebirrMiniApp || _detectIsTelebirrSuperApp();
+    AppLogger.log(
+      'PaymentArrangement validateAndContinue | isTelebirr=$isTelebirr | isWeb=$kIsWeb',
+    );
+
+    // When inside the Telebirr Super App, skip the payment method selection
+    // screen and directly trigger the Telebirr mini-app payment bridge.
+    if (isTelebirr) {
+      await _directTelebirrMiniAppPayment(total);
+      if (mounted) setState(() => _isContinuing = false);
+      return;
+    }
+
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -494,6 +424,159 @@ class _PaymentArragementState extends State<PaymentArragement> {
       // Returning from payment method page: restore one-round defaults.
       _resetAmountsToDefault();
     }
+  }
+
+  /// Directly calls the Telebirr mini-app payment endpoint and triggers the
+  /// native bridge — mirrors the flow inside [PaymentScreen._handleTelebirr]
+  /// when [_isFromTelebirrMiniApp] is true.
+  Future<void> _directTelebirrMiniAppPayment(double total) async {
+    final bool isPaymentType =
+        (widget.type ?? '').trim().toLowerCase() == 'payment';
+    final String ekubId = widget.ekubId ?? '';
+    String bearerToken =
+        await SecureStorageHelper.getAccessToken() ?? '';
+    if (bearerToken.isEmpty) {
+      bearerToken = _dataController.retrieveData<String>('accessToken') ?? '';
+    }
+    final String phoneNumber =
+        _dataController.retrieveData<String>('phoneNumber')?.trim() ?? '';
+
+    // Build the request payload (same structure as PaymentScreen._getReceiveCode)
+    final data = <String, dynamic>{
+      'paidAmount': total,
+      'paymentMethod': 'telebirr',
+      if (phoneNumber.isNotEmpty) 'phoneNumber': phoneNumber,
+    };
+
+    if (isPaymentType) {
+      // lottery payment: build per-lottery paid amounts
+      final lottery = <Map<String, dynamic>>[];
+      if (widget.selectedJoinOptions != null &&
+          widget.selectedJoinOptions!.isNotEmpty) {
+        for (final item in widget.selectedJoinOptions!) {
+          final paidAmount =
+              double.tryParse(item.subtitle.replaceAll(',', '')) ?? 0;
+          if (paidAmount <= 0) continue;
+          lottery.add({'id': item.userIds, 'paidAmount': paidAmount});
+        }
+      } else if (widget.selectedJoinOption != null) {
+        for (final item in widget.selectedJoinOption!) {
+          final paidAmount =
+              double.tryParse(item.subtitle.replaceAll(',', '')) ?? 0;
+          if (paidAmount <= 0) continue;
+          lottery.add({'id': item.title, 'paidAmount': paidAmount});
+        }
+      }
+      data['lottery'] = lottery;
+    } else {
+      // join payment: build per-share equbers list
+      final equbers = <Map<String, dynamic>>[];
+      for (final item in widget.selectedJoinOption ?? []) {
+        final double stake = _calculateStakeFromTitle(item.title);
+        final double paid =
+            double.tryParse(item.subtitle.replaceAll(',', '')) ?? 0;
+        equbers.add({'stake': stake, 'paidAmount': paid});
+      }
+      data['equbers'] = equbers;
+    }
+
+    // Use mini-app endpoint (same as PaymentScreen._paymentRequestBaseUrl)
+    final String url =
+        (isPaymentType ? makePaymentMiniAppUrl : joinMiniAppEkubUrl) + ekubId;
+
+    AppLogger.log(
+      'Telebirr SuperApp direct pay | url=$url | total=$total | type=${widget.type}',
+    );
+
+    try {
+      final dio = Dio();
+      final response = await dio.post(
+        url,
+        data: data,
+        options: Options(headers: {'Authorization': 'Bearer $bearerToken'}),
+      );
+
+      if (response.statusCode == 200) {
+        final responseData = response.data['data'];
+        final dynamic orderResult = responseData?['orderResult'];
+        final String rawRequest =
+            (orderResult?['raw_request'] ?? '').toString().trim();
+
+        AppLogger.log(
+          'Telebirr SuperApp direct pay | raw_request length=${rawRequest.length}',
+        );
+
+        if (rawRequest.isEmpty) {
+          AppLogger.error(
+              'Telebirr SuperApp direct pay | raw_request is empty');
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Payment failed: no raw_request')),
+            );
+          }
+          return;
+        }
+
+        final detector = createTelebirrMiniAppDetector();
+        final result = await detector.startTelebirrPayment(rawRequest);
+
+        AppLogger.log(
+          'Telebirr SuperApp direct pay | bridge result=${jsonEncode(result)}',
+        );
+
+        if (!mounted) return;
+        if (result['success'] == true) {
+          AppLogger.success(
+              'Telebirr SuperApp direct pay | payment succeeded, navigating home');
+          navigateToMainShell(context, initialIndex: 0);
+        } else {
+          AppLogger.error(
+              'Telebirr SuperApp direct pay | bridge rejected: ${result['error'] ?? 'unknown'}');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                  'Payment failed: ${result['error'] ?? 'unknown error'}'),
+            ),
+          );
+        }
+      } else {
+        AppLogger.error(
+            'Telebirr SuperApp direct pay | unexpected status=${response.statusCode}');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Payment request failed')),
+          );
+        }
+      }
+    } on DioError catch (e) {
+      AppLogger.error('Telebirr SuperApp direct pay | DioError: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Payment error: ${e.message}')),
+        );
+      }
+    } catch (e) {
+      AppLogger.error('Telebirr SuperApp direct pay | error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Payment error')),
+        );
+      }
+    }
+  }
+
+  double _calculateStakeFromTitle(String title) {
+    if (title == '1') return 100;
+    if (title == '1/2') return 50;
+    if (title.contains('/')) {
+      final parts = title.split('/');
+      if (parts.length == 2) {
+        final num = double.tryParse(parts[0]) ?? 1;
+        final den = double.tryParse(parts[1]) ?? 1;
+        if (den != 0) return 100 * (num / den);
+      }
+    }
+    return 100;
   }
 
   String _sharePercentageLabel(ListItem item) {
@@ -1001,7 +1084,13 @@ class _PaymentArragementState extends State<PaymentArragement> {
                         ),
                         onPressed: _isContinuing
                             ? null
-                            : () => Navigator.of(context).maybePop(),
+                            : () {
+                                if (Navigator.canPop(context)) {
+                                  Navigator.pop(context);
+                                } else {
+                                  navigateToMainShell(context);
+                                }
+                              },
                         child: Text(
                           AppKeys.cancel.tr(context),
                           style: AppTextStyles.poppins60014

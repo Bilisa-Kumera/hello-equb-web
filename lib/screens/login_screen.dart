@@ -204,7 +204,12 @@ Future<void> _sendOtpRequest(BuildContext context, String to) async {
 
     Navigator.pop(context);
 
-    if (e.response?.statusCode == 400) {
+    if (e.response?.data is Map && e.response?.data['status'] == 'fail') {
+      setState(() {
+        showError = true;
+        errorMessage = e.response?.data['message'] ?? AppKeys.errorTryAgain.tr(context);
+      });
+    } else if (e.response?.statusCode == 400) {
       if (e.response?.data['message'] == 'Phone number exists.') {
 
         Navigator.push(
