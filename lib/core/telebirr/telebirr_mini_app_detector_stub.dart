@@ -1,4 +1,5 @@
 import 'telebirr_mini_app_detector.dart';
+import 'telebirr_payment_result.dart';
 
 /// Stub implementation used on Android / iOS / Desktop.
 ///
@@ -19,7 +20,10 @@ class _TelebirrMiniAppDetectorStub implements TelebirrMiniAppDetector {
   Future<String?> getMiniAppToken({String? appId}) async => null;
 
   @override
-  Future<Map<String, dynamic>> startTelebirrPayment(dynamic rawRequest) async =>
+  Future<Map<String, dynamic>> startTelebirrPayment(
+    dynamic rawRequest, {
+    void Function(TelebirrPaymentResult result)? onResult,
+  }) async =>
       const {
         'success': false,
         'error': 'NOT_WEB',

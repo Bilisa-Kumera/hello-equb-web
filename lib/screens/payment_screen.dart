@@ -1,3 +1,4 @@
+import 'package:helloequb/core/env_config.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
@@ -12,9 +13,11 @@ import 'package:helloequb/screens/LoginScreenWithPin.dart';
 import 'package:helloequb/screens/waiting_payment.dart';
 import 'package:helloequb/utils/app_localizations.dart';
 import 'package:helloequb/utils/custom_snack_bar.dart';
+import 'package:helloequb/utils/api_error_message.dart';
 import 'package:helloequb/utils/getx_storage_custom.dart';
 import 'package:helloequb/utils/lang_constants.dart';
 import 'package:helloequb/utils/main_nav_helper.dart';
+import 'package:helloequb/utils/post_payment_navigation.dart';
 import 'package:helloequb/core/telebirr_service.dart';
 import 'package:helloequb/core/telebirr/telebirr.dart';
 import 'package:helloequb/core/cbebirr_plus/cbebirr_plus_bridge.dart';
@@ -305,10 +308,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
           return;
         }
 
-        await _getReceiveCode(
+        final received = await _getReceiveCode(
           phoneNumber: phone,
           paymentMethod: paymentMethod,
         );
+        if (!received) return;
 
         if (receiveCode.isEmpty) {
           _showDialog(
@@ -333,12 +337,18 @@ class _PaymentScreenState extends State<PaymentScreen> {
           );
         }
       }
+    } catch (e, st) {
+      AppLogger.error('Payment failed: $e\n$st');
+      if (mounted) {
+        CustomSnackBar.show(
+            context, 'Payment failed: ${apiErrorMessage(e)}', AppColors.red);
+      }
     } finally {
-      setState(() => _isProcessing = false);
+      if (mounted) setState(() => _isProcessing = false);
     }
   }
 
-  Future<void> _getReceiveCode({
+  Future<bool> _getReceiveCode({
     String? phoneNumber,
     required String paymentMethod,
   }) async {
@@ -354,7 +364,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           double.tryParse((widget.ekubAmount ?? '0.0').replaceAll(',', '')) ??
               0,
       "paymentMethod": paymentMethod,
-        "isProduction": true, 
+        "isProduction": EnvConfig.isProduction, 
       if (submittedPhoneNumber != null && submittedPhoneNumber.isNotEmpty)
         "phoneNumber": submittedPhoneNumber,
       if (useMiniAppEndpoint &&
@@ -456,12 +466,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
             telebirrShortCode = newShortCode;
           });
         }
-      } else {}
+        return true;
+      }
+      CustomSnackBar.show(context,
+          'Payment request failed: ${response.statusCode}', AppColors.red);
+      return false;
     } on DioError catch (e) {
       if (useMiniAppEndpoint) {
         // Handle error
       }
       _handleDioError(e);
+      return false;
     }
   }
 
@@ -475,6 +490,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final trimmedRawRequest = rawRequest.trim();
     if (trimmedRawRequest.isEmpty) {
       AppLogger.error('Telebirr raw_request not found in API response.');
+      if (mounted) {
+        CustomSnackBar.show(
+            context, 'Payment failed: no raw_request', AppColors.red);
+      }
       return;
     }
 
@@ -483,21 +502,31 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
 
     final detector = createTelebirrMiniAppDetector();
-    final result = await detector.startTelebirrPayment(trimmedRawRequest);
-    if (!mounted) return;
-
-    AppLogger.log(
-      'Telebirr MiniApp bridge result: ${jsonEncode(result)}',
+    final result = await detector.startTelebirrPayment(
+      trimmedRawRequest,
+      onResult: _onTelebirrMiniAppPaymentResult,
     );
 
-    if (result['success'] == true) {
-      AppLogger.success(
-          'Telebirr payment succeeded or initiated successfully. Redirecting to home screen.');
-      navigateToMainShell(context, initialIndex: 0);
-    } else {
+    AppLogger.log(
+      'Telebirr MiniApp bridge sheet opened: ${jsonEncode(result)}',
+    );
+
+    if (result['success'] != true) {
       AppLogger.error(
           'Telebirr payment failed or bridge rejected the request: ${result['error'] ?? 'unknown error'}');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+                'Payment failed: ${result['message'] ?? result['error'] ?? 'unknown error'}'),
+          ),
+        );
+      }
     }
+  }
+
+  void _onTelebirrMiniAppPaymentResult(TelebirrPaymentResult result) {
+    handleTelebirrPaymentResult(result, context: mounted ? context : null);
   }
 
   Future<void> _sendCbeMiniAppPaymentToken(String token) async {
@@ -517,8 +546,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
     required String paymentMethod,
   }) async {
     try {
-      await _getReceiveCode(
+      final received = await _getReceiveCode(
           phoneNumber: phoneNumber, paymentMethod: paymentMethod);
+      if (!received) return;
 
       if (paymentMethod == 'cbe') {
         CustomSnackBar.show(
@@ -538,7 +568,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
         context,
         MaterialPageRoute(builder: (context) => const WaitingEkubs()),
       );
-    } catch (e) {}
+    } catch (e) {
+      if (!mounted) return;
+      CustomSnackBar.show(
+          context, 'Payment failed: ${apiErrorMessage(e)}', AppColors.red);
+    }
   }
 
   Future<void> _submitLotteryPayment({
@@ -552,7 +586,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final data = {
       "paidAmount": double.tryParse(widget.ekubAmount ?? '0.0') ?? 0,
       "paymentMethod": paymentMethod,
-        "isProduction": true,
+        "isProduction": EnvConfig.isProduction,
       "lottery": lottery,
       if (phoneNumber != null) "phoneNumber": phoneNumber,
     };
@@ -604,8 +638,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
         );
       } else {
         setState(() => isLoading = false);
-        CustomSnackBar.show(
-            context, AppKeys.errorTryAgain.tr(context), AppColors.red);
+        CustomSnackBar.show(context,
+            'Payment request failed: ${response.statusCode}', AppColors.red);
       }
     } on DioError catch (e) {
       setState(() => isLoading = false);
@@ -617,12 +651,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
         );
       } else {
         CustomSnackBar.show(
-            context, AppKeys.errorTryAgain.tr(context), AppColors.red);
+            context, 'Payment failed: ${apiErrorMessage(e)}', AppColors.red);
       }
     } catch (e) {
       setState(() => isLoading = false);
       CustomSnackBar.show(
-          context, AppKeys.errorTryAgain.tr(context), AppColors.red);
+          context, 'Payment failed: ${apiErrorMessage(e)}', AppColors.red);
     }
   }
 
@@ -660,7 +694,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               builder: (context) => const LoginScreenWithPin(phoneNumber: '')));
     } else {
       CustomSnackBar.show(
-          context, AppKeys.errorTryAgain.tr(context), AppColors.red);
+          context, 'Payment failed: ${apiErrorMessage(e)}', AppColors.red);
     }
   }
 
@@ -1630,7 +1664,7 @@ class _InfoPopupState extends State<InfoPopup> {
     Map<String, dynamic> data = {
       "paidAmount": paidAmount,
       "paymentMethod": paymentMethod,
-        "isProduction": true,
+        "isProduction": EnvConfig.isProduction,
       "equbers": equbers,
     };
 
@@ -1734,7 +1768,7 @@ class _InfoPopupState extends State<InfoPopup> {
     Map<String, dynamic> data = {
       "paidAmount": paidAmount,
       "paymentMethod": paymentMethod,
-      "isProduction": true,
+      "isProduction": EnvConfig.isProduction,
       "lottery": lottery,
     };
 

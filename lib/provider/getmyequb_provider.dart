@@ -66,6 +66,19 @@ class GetMyEqubProvider extends ChangeNotifier {
     await _loadPage(reset: true);
   }
 
+  /// Re-fetches the first page using the last type/category/user selection.
+  /// No-op if nothing has been fetched yet (the screen will fetch on mount).
+  Future<void> reload() async {
+    if (_currentUserId.isEmpty || _isLoading) return;
+    await fetchEqubs(
+      equbTypeId: _currentEqubTypeId,
+      equbCategoryId: _currentEqubCategoryId,
+      userId: _currentUserId,
+      status: _currentStatus,
+      limit: _limit,
+    );
+  }
+
   Future<void> loadMoreEqubs() async {
     if (_isLoading || _isLoadingMore || !_hasMore) return;
     _isLoadingMore = true;

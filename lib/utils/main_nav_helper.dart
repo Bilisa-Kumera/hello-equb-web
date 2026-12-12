@@ -20,7 +20,13 @@ Future<void> navigateToMainShell(
   final maxIndex = showMyEqub ? 2 : 1;
   final safeIndex = (initialIndex ?? 0).clamp(0, maxIndex);
 
-  if (kIsWeb && GoRouter.maybeOf(context) != null) {
+  final router = GoRouter.maybeOf(context);
+  if (kIsWeb && router != null) {
+    try {
+      Navigator.of(context, rootNavigator: true)
+          .popUntil((route) => route.isFirst);
+    } catch (_) {}
+
     // Web: keep the browser URL in sync with the visible base/tabs.
     // `/home` is the base route for both Home (tab=1) and Profile (tab=2),
     // so we use `?tab=` to preserve which tab is active.
@@ -32,7 +38,7 @@ Future<void> navigateToMainShell(
       }
     }
 
-    context.go(targetPath);
+    router.go(targetPath);
     return;
   }
 

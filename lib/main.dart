@@ -120,7 +120,18 @@ Future<void> main() async {
   AppLogger.initFromEnv();
   initSuperAppJsLogForwarder();
   initWebLeaveGuard();
-  await _ensureFirebaseInitialized();
+  if (kIsWeb) {
+    // Web: Firebase is only used for push messaging, which needs the Firebase
+    // JS SDK (several scripts from gstatic). Don't hold the first frame for
+    // it — initialise in the background and attach listeners when ready.
+    unawaited(_ensureFirebaseInitialized()
+        .then((_) => _attachFirebaseMessageOpenHandlers())
+        .catchError((Object e) {
+      AppLogger.warn('Firebase web init skipped: $e');
+    }));
+  } else {
+    await _ensureFirebaseInitialized();
+  }
 
   if (!kIsWeb) {
     const AndroidInitializationSettings initializationSettingsAndroid =
@@ -184,21 +195,9 @@ Future<void> main() async {
     });
   }
 
-  FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
-    if (message != null) {
-      _handleNotificationNavigation(message.data);
-    }
-  });
-
-  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-    if (!kIsWeb &&
-        JoinedEqubsStatusProvider.looksLikeApprovalNotification(message)) {
-      _navigatorKey.currentContext
-          ?.read<JoinedEqubsStatusProvider>()
-          .refresh(silent: true);
-    }
-    _handleNotificationNavigation(message.data);
-  });
+  if (!kIsWeb) {
+    _attachFirebaseMessageOpenHandlers();
+  }
 
   if (!kIsWeb) {
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
@@ -304,6 +303,24 @@ Future<void> main() async {
       ),
     ),
   );
+}
+
+void _attachFirebaseMessageOpenHandlers() {
+  FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
+    if (message != null) {
+      _handleNotificationNavigation(message.data);
+    }
+  }).catchError((Object _) {});
+
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    if (!kIsWeb &&
+        JoinedEqubsStatusProvider.looksLikeApprovalNotification(message)) {
+      _navigatorKey.currentContext
+          ?.read<JoinedEqubsStatusProvider>()
+          .refresh(silent: true);
+    }
+    _handleNotificationNavigation(message.data);
+  });
 }
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {

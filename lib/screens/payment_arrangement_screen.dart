@@ -1,5 +1,6 @@
 // ignore_for_file: must_be_immutable, deprecated_member_use
 
+import 'package:helloequb/core/env_config.dart';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -14,9 +15,11 @@ import 'package:helloequb/screens/join_ekub_detail.dart';
 import 'package:helloequb/screens/my_ekub_detail_screen.dart';
 import 'package:helloequb/screens/payment_screen.dart';
 import 'package:helloequb/utils/app_localizations.dart';
+import 'package:helloequb/utils/api_error_message.dart';
 import 'package:helloequb/utils/getx_storage_custom.dart';
 import 'package:helloequb/utils/lang_constants.dart';
 import 'package:helloequb/utils/main_nav_helper.dart';
+import 'package:helloequb/utils/post_payment_navigation.dart';
 import 'package:helloequb/utils/secure_storage.dart';
 import 'package:helloequb/utils/style_constants.dart';
 import 'package:helloequb/core/telebirr/telebirr_mini_app_detector.dart';
@@ -143,13 +146,6 @@ class _PaymentArragementState extends State<PaymentArragement> {
 
     hasError = List.generate(options.length, (_) => false);
     _resetAmountsToDefault(notify: false);
-
-    final detector = createTelebirrMiniAppDetector();
-    if (detector.isTelebirrMiniApp()) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        validateAndContinue();
-      });
-    }
   }
 
   double _parseAmount(String value) =>
@@ -353,6 +349,11 @@ class _PaymentArragementState extends State<PaymentArragement> {
   Future<void> validateAndContinue() async {
     if (_isContinuing) return;
 
+    for (int i = 0; i < controllers.length; i++) {
+      final amount = _parseAmount(controllers[i].text);
+      _syncItemAmount(i, amount);
+    }
+
     bool hasValidationError = false;
     for (int i = 0; i < controllers.length; i++) {
       if (_isFullyPaid(i)) {
@@ -426,6 +427,10 @@ class _PaymentArragementState extends State<PaymentArragement> {
     }
   }
 
+  void _onTelebirrMiniAppPaymentResult(TelebirrPaymentResult result) {
+    handleTelebirrPaymentResult(result, context: mounted ? context : null);
+  }
+
   /// Directly calls the Telebirr mini-app payment endpoint and triggers the
   /// native bridge — mirrors the flow inside [PaymentScreen._handleTelebirr]
   /// when [_isFromTelebirrMiniApp] is true.
@@ -445,6 +450,7 @@ class _PaymentArragementState extends State<PaymentArragement> {
     final data = <String, dynamic>{
       'paidAmount': total,
       'paymentMethod': 'telebirr',
+      'isProduction': EnvConfig.isProduction,
       if (phoneNumber.isNotEmpty) 'phoneNumber': phoneNumber,
     };
 
@@ -457,7 +463,8 @@ class _PaymentArragementState extends State<PaymentArragement> {
           final paidAmount =
               double.tryParse(item.subtitle.replaceAll(',', '')) ?? 0;
           if (paidAmount <= 0) continue;
-          lottery.add({'id': item.userIds, 'paidAmount': paidAmount});
+          final id = item.userIds.isNotEmpty ? item.userIds : item.title;
+          lottery.add({'id': id, 'paidAmount': paidAmount});
         }
       } else if (widget.selectedJoinOption != null) {
         for (final item in widget.selectedJoinOption!) {
@@ -518,24 +525,23 @@ class _PaymentArragementState extends State<PaymentArragement> {
         }
 
         final detector = createTelebirrMiniAppDetector();
-        final result = await detector.startTelebirrPayment(rawRequest);
+        final result = await detector.startTelebirrPayment(
+          rawRequest,
+          onResult: _onTelebirrMiniAppPaymentResult,
+        );
 
         AppLogger.log(
-          'Telebirr SuperApp direct pay | bridge result=${jsonEncode(result)}',
+          'Telebirr SuperApp direct pay | bridge sheet opened: ${jsonEncode(result)}',
         );
 
         if (!mounted) return;
-        if (result['success'] == true) {
-          AppLogger.success(
-              'Telebirr SuperApp direct pay | payment succeeded, navigating home');
-          navigateToMainShell(context, initialIndex: 0);
-        } else {
+        if (result['success'] != true) {
           AppLogger.error(
               'Telebirr SuperApp direct pay | bridge rejected: ${result['error'] ?? 'unknown'}');
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                  'Payment failed: ${result['error'] ?? 'unknown error'}'),
+                  'Payment failed: ${result['message'] ?? result['error'] ?? 'unknown error'}'),
             ),
           );
         }
@@ -544,7 +550,9 @@ class _PaymentArragementState extends State<PaymentArragement> {
             'Telebirr SuperApp direct pay | unexpected status=${response.statusCode}');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Payment request failed')),
+            SnackBar(
+                content: Text(
+                    'Payment request failed: ${response.data is Map ? response.data['message'] ?? response.statusCode : response.statusCode}')),
           );
         }
       }
@@ -552,14 +560,14 @@ class _PaymentArragementState extends State<PaymentArragement> {
       AppLogger.error('Telebirr SuperApp direct pay | DioError: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Payment error: ${e.message}')),
+          SnackBar(content: Text('Payment failed: ${apiErrorMessage(e)}')),
         );
       }
     } catch (e) {
       AppLogger.error('Telebirr SuperApp direct pay | error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Payment error')),
+          SnackBar(content: Text('Payment failed: ${apiErrorMessage(e)}')),
         );
       }
     }

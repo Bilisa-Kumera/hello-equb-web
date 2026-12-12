@@ -15,6 +15,7 @@ import 'package:helloequb/screens/join_ekub_detail.dart';
 import 'package:helloequb/screens/payment_arrangement_screen.dart';
 import 'package:helloequb/screens/pdf_invoice/download_pdf.dart';
 import 'package:helloequb/screens/waiting_payment.dart';
+import 'package:helloequb/utils/post_payment_navigation.dart';
 import 'package:helloequb/utils/app_localizations.dart';
 import 'package:helloequb/utils/claim_winning_dialog.dart';
 import 'package:helloequb/utils/getx_storage_custom.dart';
@@ -26,7 +27,6 @@ import 'package:flutter/material.dart';
 import 'package:helloequb/utils/carousel_card.dart';
 import 'package:provider/provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
-import 'package:go_router/go_router.dart';
 // duplicate import removed
 
 import '../provider/lottery_provider.dart';
@@ -1121,14 +1121,9 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
     socket!.on('payment-success', (data) {
       if (data is! Map) return;
       if (data['status'] != 'success') return;
-      if (mounted) {
-        // Web: navigation depends on the URL path changing. If the user has
-        // already moved to `/home`, we must force the route to `/my-equbs`.
-        final currentBasePath = Uri.base.path;
-        if (currentBasePath != '/my-equbs') {
-          context.go('/my-equbs');
-        }
-      }
+      // Backstop for when the Telebirr native callback doesn't fire.
+      // Deduplicated with the callback inside goToMyEqubsAfterPayment.
+      goToMyEqubsAfterPayment(fallbackContext: mounted ? context : null);
     });
     socket!.connect();
   }

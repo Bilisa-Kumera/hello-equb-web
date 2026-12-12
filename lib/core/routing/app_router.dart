@@ -15,8 +15,14 @@ import '../../screens/join_ekub_detail.dart';
 import '../../screens/payment_screen.dart';
 
 class AppRouter {
+  /// The app-wide web router, available to code that runs outside the widget
+  /// tree (e.g. native bridge callbacks after a Telebirr payment).
+  static GoRouter? instance;
+  static GlobalKey<NavigatorState>? navigatorKey;
+
   static GoRouter create(GlobalKey<NavigatorState> navigatorKey) {
-    return GoRouter(
+    AppRouter.navigatorKey = navigatorKey;
+    return instance = GoRouter(
       navigatorKey: navigatorKey,
       redirect: (context, state) {
         if (!kIsWeb) return null;

@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:helloequb/core/api_url.dart';
 import 'package:helloequb/utils/app_localizations.dart';
 import 'package:helloequb/utils/colors_constant.dart';
+import 'package:helloequb/utils/getx_storage_custom.dart';
 import 'package:helloequb/utils/lang_constants.dart';
 import 'package:helloequb/utils/secure_storage.dart';
 import 'package:helloequb/utils/style_constants.dart';
@@ -32,8 +33,16 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   Future<void> _fetchNotifications() async {
     try {
-      final response = await _dio
-          .get("$getNotificationUrl/${await SecureStorageHelper.getUserId()}");
+      String bearerToken = await SecureStorageHelper.getAccessToken() ?? '';
+      if (bearerToken.isEmpty) {
+        bearerToken =
+            DataController().retrieveData<String>('accessToken') ?? '';
+      }
+      final userId = await SecureStorageHelper.getUserId();
+      final response = await _dio.get(
+        "$getNotificationUrl/$userId",
+        options: Options(headers: {'Authorization': 'Bearer $bearerToken'}),
+      );
       if (response.statusCode == 200) {
         final dateFormat = DateFormat('EEEE, MMMM d, y \'at\' hh:mm:ss a');
 

@@ -24,6 +24,11 @@ class EnvConfig {
   static const String cbebirrPlusAutoLoginUrl =
       String.fromEnvironment('CBEBIRR_PLUS_AUTO_LOGIN_URL');
 
+  /// Toggle production mode for payment/superapp APIs.
+  /// Set `"IS_PRODUCTION": "true"` in dart_defines.json (defaults to false).
+  static const bool isProduction =
+      bool.fromEnvironment('IS_PRODUCTION', defaultValue: false);
+
   static String get(String key) {
     switch (key) {
       case 'BASE_URL':
@@ -50,6 +55,8 @@ class EnvConfig {
         return telebirrGatewayAuthTokenUrl;
       case 'CBEBIRR_PLUS_AUTO_LOGIN_URL':
         return cbebirrPlusAutoLoginUrl;
+      case 'IS_PRODUCTION':
+        return isProduction.toString();
       default:
         return '';
     }

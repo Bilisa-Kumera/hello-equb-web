@@ -1,5 +1,8 @@
 import 'telebirr_mini_app_detector_stub.dart'
     if (dart.library.html) 'telebirr_mini_app_detector_web.dart';
+import 'telebirr_payment_result.dart';
+
+export 'telebirr_payment_result.dart';
 
 /// Telebirr Mini App detection and bridge access for Flutter Web.
 ///
@@ -31,8 +34,17 @@ abstract class TelebirrMiniAppDetector {
   /// [rawRequest] is typically the `raw_request` string returned by your backend
   /// (the long base64/URL-encoded string containing appid, sign, etc.).
   ///
-  /// Returns a map with at least `{ 'success': bool, ... }`.
-  Future<Map<String, dynamic>> startTelebirrPayment(dynamic rawRequest);
+  /// [onResult] is invoked at most once, when the native Telebirr pay sheet
+  /// reports back (the user tapped OK / closed the result screen). Check
+  /// [TelebirrPaymentResult.shouldNavigate] to decide what to do next.
+  ///
+  /// Returns as soon as the native pay sheet has been requested, with
+  /// `{ 'success': bool, ... }` describing whether the bridge accepted the
+  /// call — NOT whether the payment itself succeeded.
+  Future<Map<String, dynamic>> startTelebirrPayment(
+    dynamic rawRequest, {
+    void Function(TelebirrPaymentResult result)? onResult,
+  });
 
   /// Optional: returns the detected consumerapp object reference (for advanced use).
   dynamic get consumerappBridge;

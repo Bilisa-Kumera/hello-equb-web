@@ -149,7 +149,9 @@ class _TelebirrTokenGateViewState extends State<_TelebirrTokenGateView> {
       _updateStep(3, _StepStatus.success, detail: 'Redirecting to home');
       await Future<void>.delayed(const Duration(milliseconds: 200));
       if (!mounted) return;
-      context.go('/home');
+      final hasJoined =
+          DataController().retrieveData<bool>('hasJoinedEqubs') ?? false;
+      context.go(hasJoined ? '/my-equbs' : '/home');
       return;
     }
 
@@ -225,7 +227,9 @@ class _TelebirrTokenGateViewState extends State<_TelebirrTokenGateView> {
     AppLogger.success('Telebirr: auto-login complete, navigating to /home');
     await Future<void>.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;
-    context.go('/home');
+    final hasJoined =
+        DataController().retrieveData<bool>('hasJoinedEqubs') ?? false;
+    context.go(hasJoined ? '/my-equbs' : '/home');
   }
 
   @override
@@ -408,7 +412,9 @@ class _TelebirrMiniAppLoginViewState extends State<_TelebirrMiniAppLoginView> {
       listener: (context, state) {
         if (state is SuperAppAuthSuccess) {
           AppLogger.log('navigate to dashboard');
-          context.go('/home');
+          final hasJoined =
+              DataController().retrieveData<bool>('hasJoinedEqubs') ?? false;
+          context.go(hasJoined ? '/my-equbs' : '/home');
         }
       },
       builder: (context, state) {

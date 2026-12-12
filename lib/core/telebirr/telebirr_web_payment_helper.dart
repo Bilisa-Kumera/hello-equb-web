@@ -42,7 +42,10 @@ class TelebirrWebPaymentHelper {
   ///
   /// [rawRequest] = the `raw_request` string you received from your backend
   /// after calling the payment initiation endpoint.
-  Future<TelebirrWebPaymentResult> startPayment(dynamic rawRequest) async {
+  Future<TelebirrWebPaymentResult> startPayment(
+    dynamic rawRequest, {
+    void Function(TelebirrPaymentResult result)? onResult,
+  }) async {
     if (!kIsWeb) {
       return const TelebirrWebPaymentResult(
         success: false,
@@ -64,8 +67,10 @@ class TelebirrWebPaymentHelper {
     AppLogger.log('[TelebirrWebPayment] Starting Telebirr payment via bridge...');
 
     try {
-      final rawResult =
-          await _detector.startTelebirrPayment(rawRequest);
+      final rawResult = await _detector.startTelebirrPayment(
+        rawRequest,
+        onResult: onResult,
+      );
 
       final bool ok = rawResult['success'] == true;
 

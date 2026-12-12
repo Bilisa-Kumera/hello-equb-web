@@ -1,3 +1,4 @@
+import 'package:helloequb/core/env_config.dart';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -41,7 +42,7 @@ class SuperAppAuthRemoteDataSource {
   }) async {
     final response = await _dio.post(
       url,
-      data: {'token': token, 'isProduction': true},
+      data: {'token': token, 'isProduction': EnvConfig.isProduction},
       options: Options(contentType: Headers.jsonContentType),
     );
     return _normalizePayload(response.data);
@@ -58,7 +59,7 @@ class SuperAppAuthRemoteDataSource {
         // Send both for maximum compatibility.
         'authToken': appToken,
         'token': appToken,
-        'isProduction': true,
+        'isProduction': EnvConfig.isProduction,
         if (phoneNumber.trim().isNotEmpty) 'phoneNumber': phoneNumber.trim(),
       },
       options: Options(contentType: Headers.jsonContentType),
