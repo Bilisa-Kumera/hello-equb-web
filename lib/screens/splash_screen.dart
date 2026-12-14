@@ -7,6 +7,7 @@ import 'package:helloequb/core/logging/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:helloequb/core/biometric/biometric_auth_service.dart';
 import 'package:helloequb/screens/LoginScreenWithPin.dart';
 import 'package:helloequb/screens/main_navigation_screen.dart';
 import 'package:helloequb/screens/language_screen.dart';
@@ -182,10 +183,18 @@ class _SplashScreenState extends State<SplashScreen> {
     _timer = Timer(const Duration(seconds: 2), _navigateNext);
   }
 
-  void _navigateNext() {
+  Future<void> _navigateNext() async {
     if (!mounted) return;
 
     if (dataController.retrieveData<bool>('isLoggedIn') == true) {
+      // With biometric login on, reopening the app asks for it again.
+      final locked = await BiometricAuthService.isEnabled();
+      if (!mounted) return;
+      if (locked) {
+        _go('/login', fallback: const LoginScreenWithPin(phoneNumber: ''));
+        return;
+      }
+
       _go('/home', fallback: const MainNavigationScreen());
       return;
     }

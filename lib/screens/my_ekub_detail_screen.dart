@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use, empty_catches
 
+import 'package:helloequb/core/network/auth_options.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/services.dart';
@@ -760,7 +761,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
     if (!mounted || _isRevealing) return;
     try {
       final requestTime = DateTime.now();
-      final timeRes = await dio.get(getServerTimeUrl);
+      final timeRes = await dio.get(getServerTimeUrl, options: await authOptions());
       if (timeRes.statusCode == 200) {
         final responseTime = DateTime.now();
         final serverTime = DateTime.parse(timeRes.data['date']);

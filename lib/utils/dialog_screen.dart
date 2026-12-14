@@ -1,3 +1,4 @@
+import 'package:helloequb/core/network/auth_options.dart';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -220,7 +221,7 @@ class _MyDialogState extends State<MyDialog> {
     final Dio dio = Dio();
 
     try {
-      final response = await dio.get(companyBankUrl);
+      final response = await dio.get(companyBankUrl, options: await authOptions());
 
       if (response.statusCode == 200) {
         final jsonResponse = response.data; // Use response.data directly

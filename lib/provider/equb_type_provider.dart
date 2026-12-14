@@ -1,3 +1,4 @@
+import 'package:helloequb/utils/secure_storage.dart';
 import 'package:helloequb/core/api_url.dart';
 import 'package:flutter/material.dart';
 import 'package:helloequb/core/api_service_elper.dart';
@@ -43,7 +44,10 @@ class EqubTypeProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final response = await _apiService.readAll('$baseUrl/user/equb-type');
+      final response = await _apiService.readAll(
+        '$baseUrl/user/equb-type',
+        bearerToken: await SecureStorageHelper.getAccessToken(),
+      );
       if (response != null && response['status'] == 'success') {
         final List types = response['data']['equbTypes'];
         _equbTypes = types.map((e) => EqubType.fromJson(e)).toList();

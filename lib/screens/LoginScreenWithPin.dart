@@ -3,6 +3,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:helloequb/core/api_url.dart';
+import 'package:helloequb/core/biometric/biometric_auth_service.dart';
 import 'package:helloequb/logic/check_network.dart';
 import 'package:helloequb/screens/forget_screen.dart';
 import 'package:helloequb/utils/main_nav_helper.dart';
@@ -14,6 +15,7 @@ import 'package:helloequb/utils/custom_snack_bar.dart';
 import 'package:helloequb/utils/getx_storage_custom.dart';
 import 'package:helloequb/utils/lang_constants.dart';
 import 'package:helloequb/utils/custom_progress_screen.dart';
+import 'package:helloequb/widgets/biometric_login_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,9 +28,13 @@ import '../utils/secure_storage.dart';
 class LoginScreenWithPin extends StatefulWidget {
   final String? phoneNumber;
 
+  /// Show the biometric prompt on open. False right after logging out.
+  final bool autoBiometric;
+
   const LoginScreenWithPin({
     super.key,
     required this.phoneNumber,
+    this.autoBiometric = true,
   });
 
   @override
@@ -53,6 +59,13 @@ class _LoginScreenWithPinState extends State<LoginScreenWithPin> {
   String errorMessage = '';
   String phoneNumber = '';
 
+  bool _biometricReady = false;
+  bool _showBiometric = false;
+  // Avoids a flash of the PIN form while the setting is being read.
+  bool _checkingBiometric = !kIsWeb;
+  String _biometricAccount = '';
+  bool _biometricAttempt = false;
+
   late Connectivity _connectivity;
   late List<ConnectivityResult> _connectionStatus;
 
@@ -74,6 +87,47 @@ class _LoginScreenWithPinState extends State<LoginScreenWithPin> {
       emailController.text = initialValue;
     } else {
       phoneController.text = initialValue;
+    }
+
+    _initBiometric();
+  }
+
+  Future<void> _initBiometric() async {
+    final saved = await BiometricAuthService.credentials();
+    final ready =
+        saved != null && await BiometricAuthService.isAvailable();
+    if (!mounted) return;
+    setState(() {
+      _checkingBiometric = false;
+      _biometricReady = ready;
+      _showBiometric = ready;
+      _biometricAccount = saved?.identifier ?? '';
+    });
+    if (ready && widget.autoBiometric) await _loginWithBiometric();
+  }
+
+  Future<void> _loginWithBiometric() async {
+    if (waiting || _biometricAttempt) return;
+    _biometricAttempt = true;
+    try {
+      final passed = await BiometricAuthService.authenticate(
+        AppKeys.biometricReason.tr(context),
+      );
+      final saved = await BiometricAuthService.credentials();
+      if (!passed || saved == null || !mounted) return;
+
+      setState(() {
+        _isPhoneTabActive = !saved.identifier.contains('@');
+        (_isPhoneTabActive ? phoneController : emailController).text =
+            saved.identifier;
+        pinController.text = saved.pin;
+        errorMessage = '';
+      });
+      await registerUser(context);
+      // Don't leave the stored PIN in the field if login failed.
+      if (mounted) pinController.clear();
+    } finally {
+      _biometricAttempt = false;
     }
   }
 
@@ -207,6 +261,12 @@ class _LoginScreenWithPinState extends State<LoginScreenWithPin> {
           throw const FormatException('Login response missing token(s)');
         }
 
+        await BiometricAuthService.onPinLogin(BiometricCredentials(
+          userId: user['id'].toString(),
+          identifier: phoneNumber,
+          pin: pinController.text.trim(),
+        ));
+
         dataController.storeData('isLoggedIn', true);
 
         await SecureStorageHelper.saveUserId(user['id'].toString());
@@ -250,6 +310,18 @@ class _LoginScreenWithPinState extends State<LoginScreenWithPin> {
         }
       } else if (e.response?.statusCode == 401) {
         message = "Invalid credentials";
+      }
+
+      // The stored PIN no longer works, e.g. it was changed or reset.
+      if (_biometricAttempt &&
+          const [400, 401].contains(e.response?.statusCode)) {
+        await BiometricAuthService.disable();
+        if (mounted) {
+          setState(() {
+            _biometricReady = false;
+            _showBiometric = false;
+          });
+        }
       }
 
       setState(() {
@@ -330,6 +402,23 @@ class _LoginScreenWithPinState extends State<LoginScreenWithPin> {
 
   @override
   Widget build(BuildContext context) {
+    if (_checkingBiometric) {
+      return const Scaffold(backgroundColor: AppColors.white);
+    }
+    if (_showBiometric) {
+      return BiometricLoginView(
+        name: dataController.retrieveData<String>('firstName') ?? '',
+        account: _biometricAccount,
+        busy: waiting,
+        errorMessage: errorMessage,
+        onScan: _loginWithBiometric,
+        onUsePin: () => setState(() {
+          _showBiometric = false;
+          errorMessage = '';
+        }),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.softBlueBackground,
       body: SafeArea(
@@ -522,6 +611,29 @@ class _LoginScreenWithPinState extends State<LoginScreenWithPin> {
                       ),
                     ),
                   ),
+
+                  if (_biometricReady) ...[
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: waiting
+                          ? null
+                          : () {
+                              setState(() {
+                                _showBiometric = true;
+                                errorMessage = '';
+                              });
+                              _loginWithBiometric();
+                            },
+                      icon: const Icon(Icons.fingerprint,
+                          size: 32, color: AppColors.primary),
+                      label: Text(
+                        AppKeys.biometricLogin.tr(context),
+                        style: AppTextStyles.poppins60014.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
 
                   const SizedBox(height: 12),
 

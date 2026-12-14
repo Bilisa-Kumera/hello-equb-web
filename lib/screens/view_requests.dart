@@ -1,3 +1,4 @@
+import 'package:helloequb/core/network/auth_options.dart';
 import 'package:helloequb/utils/colors_constant.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
@@ -29,7 +30,7 @@ class _ViewRequestsState extends State<ViewRequests> {
         hasError = false;
       });
 
-      final response = await _dio.get(requestUrl);
+      final response = await _dio.get(requestUrl, options: await authOptions());
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data['data']['equbCategorys'];

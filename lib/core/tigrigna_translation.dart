@@ -283,4 +283,9 @@ final Map<String, String> tgET = {
   'ፍርቂ ወይ ርብዒ ዕጣ ተጸንቢርኩም። መሊስኩም ክትጸንበሩ ኣይትኽእሉን። በጃኹም ናብ ክፍሊት ኪዱ።',
   'lbl_full_only_rejoin':
   'ድሕሪ ምሉእ ዕጣ፣ መሊስኩም ክትወስኹ ትኽእሉ ዘለኹም ምሉእ ዕጣ ጥራይ እዩ።',
+  'lbl_biometric_login': 'ብባዮሜትሪክ እተው',
+  'lbl_biometric_reason': 'ንምእታው መንነትኩም ኣረጋግጹ',
+  'lbl_biometric_tap': 'ንምቕዳሕ ጠውቑ',
+  'lbl_biometric_enter_pin': 'ንምቕጻል ፒንኩም ኣእትዉ',
+  'cancel': 'ሰርዝ',
 };

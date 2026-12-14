@@ -1,3 +1,5 @@
+import 'package:helloequb/utils/api_error_message.dart';
+import 'package:helloequb/core/network/auth_options.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 
@@ -102,7 +104,7 @@ class LotteryProvider extends ChangeNotifier {
       error = null;
       notifyListeners();
 
-      final response = await dio.get(lotteriesListUrl + equbId);
+      final response = await dio.get(lotteriesListUrl + equbId, options: await authOptions());
 
       if (response.statusCode == 200) {
         final data = response.data["data"];
@@ -124,7 +126,7 @@ class LotteryProvider extends ChangeNotifier {
         lotteries = [...winners, ...eligibleMembers];
       }
     } catch (e) {
-      error = e.toString();
+      error = apiErrorMessage(e);
       debugPrint("LotteryProvider Error: $e");
     }
 

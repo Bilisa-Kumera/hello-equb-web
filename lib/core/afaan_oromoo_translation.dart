@@ -298,4 +298,8 @@ final Map<String, String> omET = {
   'Hir’ina walakkaa ykn rubaa makamtaniittu. Debi’anii makamuun hin danda’amu. Maaloo gara Kaffaltii deema.',
   'lbl_full_only_rejoin':
   'Erga hir’ina guutuu makamtanii booda, hir’ina guutuu qofa dabaluu dandeessu.',
+  'lbl_biometric_login': 'Seensa baayoometrikii',
+  'lbl_biometric_reason': 'Seenuuf eenyummaa keessan mirkaneessaa',
+  'lbl_biometric_tap': 'Sakatta’uuf tuqaa',
+  'lbl_biometric_enter_pin': 'Itti fufuuf PIN keessan galchaa',
 };

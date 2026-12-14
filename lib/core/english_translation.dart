@@ -508,4 +508,8 @@ By using the Hello Equb app, you confirm that you have read, understood, and agr
   'You already joined a half or quarter Equb. You cannot join again. Please go to Payments.',
   'lbl_full_only_rejoin':
   'You can only add another full Equb after joining with a full Equb.',
+  'lbl_biometric_login': 'Biometric login',
+  'lbl_biometric_reason': 'Confirm your identity to log in',
+  'lbl_biometric_tap': 'Tap to scan',
+  'lbl_biometric_enter_pin': 'Enter your PIN to continue',
 };

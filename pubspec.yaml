@@ -66,6 +66,7 @@ dependencies:
   in_app_update: ^4.2.2
   # mobile_number: ^3.0.0
   flutter_js: ^0.8.7
+  local_auth: ^2.3.0
 
 
 dev_dependencies:

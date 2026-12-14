@@ -1,4 +1,5 @@
 
+import 'package:helloequb/core/network/auth_options.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
@@ -156,6 +157,7 @@ class _GuarantorScreenState extends State<GuarantorScreen> {
       final response = await _dio.post(
         endpoint,
         data: data,
+        options: await authOptions(),
       );
 
       if (response.statusCode == 200) {

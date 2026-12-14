@@ -1,3 +1,4 @@
+import 'package:helloequb/core/network/auth_options.dart';
 import 'package:helloequb/core/env_config.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -891,7 +892,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final Dio dio = Dio();
 
     try {
-      final response = await dio.get(companyBankUrl);
+      final response = await dio.get(companyBankUrl, options: await authOptions());
 
       if (response.statusCode == 200) {
         final jsonResponse = response.data;
@@ -1872,7 +1873,7 @@ class _InfoPopupState extends State<InfoPopup> {
     final Dio dio = Dio();
 
     try {
-      final response = await dio.get(companyBankUrl);
+      final response = await dio.get(companyBankUrl, options: await authOptions());
 
       if (response.statusCode == 200) {
         final jsonResponse = response.data;

@@ -504,4 +504,8 @@ final Map<String, String> amET = {
   'ግማሽ ወይም ሩብ ዕጣ ተቀላቅለዋል። እንደገና መቀላቀል አይቻልም። እባክዎ ወደ ክፍያ ይሂዱ።',
   'lbl_full_only_rejoin':
   'ሙሉ ዕጣ ከተቀላቀሉ በኋላ እንደገና ሊጨምሩ የሚችሉት ሙሉ ዕጣ ብቻ ነው።',
+  'lbl_biometric_login': 'በባዮሜትሪክ ግባ',
+  'lbl_biometric_reason': 'ለመግባት ማንነትዎን ያረጋግጡ',
+  'lbl_biometric_tap': 'ለመቃኘት ይንኩ',
+  'lbl_biometric_enter_pin': 'ለመቀጠል ፒንዎን ያስገቡ',
 };

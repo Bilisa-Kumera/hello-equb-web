@@ -21,6 +21,7 @@ import 'package:helloequb/utils/lang_constants.dart';
 import 'package:helloequb/utils/language.dart';
 import 'package:helloequb/utils/secure_storage.dart';
 import 'package:helloequb/utils/style_constants.dart';
+import 'package:helloequb/widgets/biometric_setting_tile.dart';
 import 'package:provider/provider.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -210,6 +211,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                 label: AppKeys.language.tr(context),
                 onTap: () => _showLanguageDialog(languageProvider),
               ),
+              const BiometricSettingTile(),
             ]),
             SizedBox(height: 20.h),
             _sectionLabel(AppKeys.payment.tr(context)),
@@ -304,7 +306,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => LoginScreenWithPin(phoneNumber: ''),
+                    builder: (_) => LoginScreenWithPin(
+                        phoneNumber: '', autoBiometric: false),
                   ),
                   (_) => false,
                 );

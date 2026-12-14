@@ -1,3 +1,4 @@
+import 'package:helloequb/utils/secure_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:helloequb/core/api_service_elper.dart';
 import 'package:helloequb/core/api_url.dart';
@@ -41,7 +42,10 @@ class MyProfileProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final response = await _apiService.readAll('$baseUrl/user/profile/me');
+      final response = await _apiService.readAll(
+        '$baseUrl/user/profile/me',
+        bearerToken: await SecureStorageHelper.getAccessToken(),
+      );
       if (response != null && response['status'] == 'success') {
         final data = response['data'];
         _profile = MyProfile.fromJson(data);

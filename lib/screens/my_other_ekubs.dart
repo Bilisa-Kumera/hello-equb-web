@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use, use_build_context_synchronously
 
+import 'package:helloequb/core/network/auth_options.dart';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -1193,7 +1194,7 @@ class _ActiveEqubsScreenState extends State<ActiveEqubsScreen>
 
   Future<DateTime> fetchServerTime() async {
     try {
-      final response = await dio.get(getServerTimeUrl);
+      final response = await dio.get(getServerTimeUrl, options: await authOptions());
       if (response.statusCode == 200) {
         return DateTime.parse(response.data['date']);
       } else {

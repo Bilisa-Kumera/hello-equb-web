@@ -1,3 +1,4 @@
+import 'package:helloequb/utils/secure_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:helloequb/utils/colors_constant.dart';
 import 'package:flutter/material.dart';
@@ -275,9 +276,9 @@ class _AcceptDeclineScreenState extends State<AcceptDeclineScreen> {
                                 context, 'Invalid request data', AppColors.red);
                             return;
                           }
-                          String accessToken = dataController
-                                  .retrieveData<String>('accessToken') ??
-                              '';
+                          String accessToken =
+                              await SecureStorageHelper.getAccessToken() ??
+                                  '';
                           await declineRequest(
                             context,
                             "$declineRequestUrl${widget.guaranteeNeedyId}",

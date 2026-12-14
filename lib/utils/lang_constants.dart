@@ -413,4 +413,9 @@ class AppKeys {
   static const String cannotJoinAgainPartial = 'lbl_cannot_join_again_partial';
   static const String fullOnlyRejoin = 'lbl_full_only_rejoin';
 
+  static const String biometricLogin = 'lbl_biometric_login';
+  static const String biometricReason = 'lbl_biometric_reason';
+  static const String biometricEnterPin = 'lbl_biometric_enter_pin';
+  static const String biometricTap = 'lbl_biometric_tap';
+  static const String loginWithPinOption = 'lbl_login_with_pin';
 }
