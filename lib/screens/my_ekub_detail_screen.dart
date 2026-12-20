@@ -455,8 +455,8 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
 
     try {
       final updatedDateTime =
-          '${widget.nextRoundDate.substring(0, 11)}${widget.nextRoundTime}:00Z';
-      targetDateTime = DateTime.parse(updatedDateTime);
+        '${widget.nextRoundDate.substring(0, 11)}${widget.nextRoundTime}:00Z';
+    targetDateTime = DateTime.parse(updatedDateTime);
     } catch (_) {}
 
     initializePage();
@@ -660,7 +660,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
         left <= const Duration(minutes: 1) &&
         !_holdingEarlyDrawReveal) {
       if (_suppressEarlyDrawHold || _allDrawWinnersSpun) {
-        setState(() {
+    setState(() {
           _suppressEarlyDrawHold = false;
           _allDrawWinnersSpun = false;
         });
@@ -712,7 +712,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
   Future<void> _prefetchWheelKeepWinners() async {
     final winners = await _fetchCurrentDrawWinners();
     if (!mounted) return;
-    setState(() {
+      setState(() {
       _wheelKeepWinnerNumbers
         ..addAll(winners)
         ..addAll(_latestDrawLotteryNumbers(currentRoundWinnersSocket));
@@ -833,14 +833,14 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
           nextRoundTarget: newTarget,
           preferredLocalReveal: preferredLocal,
         );
-        return;
-      }
+      return;
+    }
 
       // Already holding — don't overwrite with the far next-round time.
       if (_holdingEarlyDrawReveal) {
         _postRevealTarget = newTarget;
-        return;
-      }
+      return;
+    }
 
       if (forceTarget || newTarget != targetDateTime) {
         setState(() {
@@ -934,7 +934,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
 
     if (winners.isEmpty) {
       _holdingEarlyDrawReveal = false;
-      setState(() {
+        setState(() {
         _isRevealing = false;
         _showNoWinnerState = true;
         _revealStarted = false;
@@ -1040,7 +1040,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
     _holdingEarlyDrawReveal = false;
     _wheelKeepWinnerNumbers.clear();
     _suppressEarlyDrawHold = true;
-    winnersList.clear();
+        winnersList.clear();
 
     DateTime? next = cachedNext;
     try {
@@ -1065,8 +1065,8 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
 
     if (next == null) {
       await _syncClockAndSchedule(forceTarget: true);
-      return;
-    }
+          return;
+        }
 
     setState(() {
       targetDateTime = next!;
@@ -1348,7 +1348,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
       final isFullyPaid = p.fullyPaid || p.isFullyPaidForEqub(numberOfEqubers);
       final initialAmount = p.remainingPaymentAmount(numberOfEqubers);
 
-      listItemss.add(ListItems(
+        listItemss.add(ListItems(
         title: p.lotteryNumber,
         subtitle: initialAmount.toString(),
         userIds: p.equbersId,
@@ -1359,7 +1359,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
         paidRound: p.paidRound,
         defaultAmount: initialAmount,
       ));
-      listItems.add(ListItem(
+        listItems.add(ListItem(
         title: p.lotteryNumber,
         subtitle: initialAmount.toString(),
       ));
@@ -1379,16 +1379,16 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => PaymentArragement(
-          selectedJoinOption: listItems,
-          selectedJoinOptions: listItemss,
-          ekubAmount: widget.ekubAmount.toString(),
-          ekubId: widget.ekubId,
-          ekubName: widget.ekubName,
-          ekubRound: ekubRound,
-          round: ekubRound,
-          expectedAmount: expected,
-          type: 'payment',
+      builder: (_) => PaymentArragement(
+        selectedJoinOption: listItems,
+        selectedJoinOptions: listItemss,
+        ekubAmount: widget.ekubAmount.toString(),
+        ekubId: widget.ekubId,
+        ekubName: widget.ekubName,
+        ekubRound: ekubRound,
+        round: ekubRound,
+        expectedAmount: expected,
+        type: 'payment',
         ),
       ),
     );
@@ -1435,7 +1435,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
             SizedBox(height: MediaQuery.of(context).padding.bottom),
           ],
         ),
-      ),
+        ),
       ),
     );
   }
@@ -1673,11 +1673,11 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
           ),
         ],
       ),
-      child: Row(
-        children: [
-          Container(
+          child: Row(
+            children: [
+              Container(
             padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
+                  decoration: BoxDecoration(
               color: AppColors.vibrantGreen.withOpacity(0.12),
               shape: BoxShape.circle,
             ),
@@ -1695,7 +1695,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
                   .copyWith(color: const Color(0xFF888888)),
             ),
           ),
-          Text(
+              Text(
             '${numberFormat.format(remaining)} ETB',
             style: AppTextStyles.poppins70014
                 .copyWith(color: const Color(0xFF1DB954)),
@@ -1739,32 +1739,32 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 3)),
-        ],
-        border: Border.all(
-          color: isPaid
-              ? AppColors.earthySuccessGreen.withOpacity(0.4)
-              : AppColors.crimsonRed.withOpacity(0.3),
-          width: 1.2,
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 3)),
+          ],
+          border: Border.all(
+            color: isPaid
+                ? AppColors.earthySuccessGreen.withOpacity(0.4)
+                : AppColors.crimsonRed.withOpacity(0.3),
+            width: 1.2,
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Container(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
               padding:
                   const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: isPaid
-                    ? AppColors.earthySuccessGreen.withOpacity(0.12)
-                    : AppColors.crimsonRed.withOpacity(0.08),
+                decoration: BoxDecoration(
+                  color: isPaid
+                      ? AppColors.earthySuccessGreen.withOpacity(0.12)
+                      : AppColors.crimsonRed.withOpacity(0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -1789,18 +1789,18 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
                     '${item.paidRound}',
                     style: AppTextStyles.poppins70024.copyWith(
                       color: AppColors.primary,
                       height: 1.1,
                     ),
-                  ),
-                  const SizedBox(height: 4),
+                    ),
+                    const SizedBox(height: 4),
                   Text(
                     AppKeys.lastPaidRound.tr(context),
                     style: AppTextStyles.poppins40011.copyWith(
@@ -1825,13 +1825,13 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
                         ),
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Container(
-              padding:
+                  Container(
+                    padding:
                   const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
+                    decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.grey.shade300),
@@ -1862,8 +1862,8 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
               Container(
                 width: 48,
                 height: 4,
@@ -2007,38 +2007,38 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
                     if (provider.isLoading) ...[
                       const CircularProgressIndicator(),
                       const SizedBox(height: 12),
-                      Text(
-                        'Loading lottery numbers...',
+                    Text(
+                      'Loading lottery numbers...',
                         style: AppTextStyles.poppins40014
                             .copyWith(color: Colors.grey),
                       ),
                     ] else ...[
-                      const Icon(Icons.hourglass_empty_rounded,
-                          size: 48, color: Colors.grey),
-                      const SizedBox(height: 12),
-                      Text(
-                        'No lottery numbers loaded',
-                        style: AppTextStyles.poppins60016,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        provider.error != null
-                            ? 'Error: ${provider.error}'
-                            : 'Waiting for data from server...',
-                        textAlign: TextAlign.center,
+                    const Icon(Icons.hourglass_empty_rounded,
+                        size: 48, color: Colors.grey),
+                    const SizedBox(height: 12),
+                    Text(
+                      'No lottery numbers loaded',
+                      style: AppTextStyles.poppins60016,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      provider.error != null
+                          ? 'Error: ${provider.error}'
+                          : 'Waiting for data from server...',
+                      textAlign: TextAlign.center,
                         style: AppTextStyles.poppins40014
                             .copyWith(color: Colors.grey),
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: () {
-                          context
-                              .read<LotteryProvider>()
-                              .fetchLotteries(widget.ekubId);
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        context
+                            .read<LotteryProvider>()
+                            .fetchLotteries(widget.ekubId);
                           getEkubLotteries();
-                        },
-                        child: const Text('Retry'),
-                      ),
+                      },
+                      child: const Text('Retry'),
+                    ),
                     ],
                   ],
                 ),
@@ -2048,7 +2048,7 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
             Stack(
               clipBehavior: Clip.none,
               children: [
-                LotteryWheel(
+            LotteryWheel(
                   key: ValueKey(
                       'spin_${_spinGeneration}_${showingAllRounds ? 'all' : 'joined'}_${wheelNumbers.join(',')}'),
                   lotteryNumbers: wheelNumbers.isNotEmpty
@@ -2061,8 +2061,8 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
                       !_holdingEarlyDrawReveal && _currentWinnerNumber != null,
                   winnerLotteryNumber:
                       _holdingEarlyDrawReveal ? null : _currentWinnerNumber,
-                  hasNextWinner: _pendingWinnerNumbers.isNotEmpty,
-                  onSpinComplete: _onWheelSpinComplete,
+              hasNextWinner: _pendingWinnerNumbers.isNotEmpty,
+              onSpinComplete: _onWheelSpinComplete,
                 ),
                 if (_revealedCurrentDrawWinners.isNotEmpty)
                   Positioned(
@@ -2075,8 +2075,8 @@ class _MyEkubDetailScreenState extends State<MyEkubDetailScreen>
 
           const SizedBox(height: 24),
           if (!_shouldHideLotteryHistoryButton) ...[
-            _buildLotteryHistoryButton(),
-            const SizedBox(height: 24),
+          _buildLotteryHistoryButton(),
+          const SizedBox(height: 24),
           ],
         ],
       ),

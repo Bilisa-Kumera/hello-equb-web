@@ -137,11 +137,11 @@ class _EqubTabbedScreenState extends State<EqubTabbedScreen> {
           children: [
             for (var i = 0; i < equbTypesWithAll.length; i++)
               EqubListByCategory(
-                category: widget.category,
+              category: widget.category,
                 equbTypeId: equbTypesWithAll[i].id ?? '',
                 type: equbTypesWithAll[i].name ?? '',
-                imageUrl: widget.imageUrl,
-                description: widget.description,
+              imageUrl: widget.imageUrl,
+              description: widget.description,
                 tabIndex: i,
               ),
           ],
@@ -221,8 +221,8 @@ class _EqubListByCategoryState extends State<EqubListByCategory> {
     }
     provider.fetchEqubs(
       equbCategoryId: categoryId,
-      equbTypeId: widget.equbTypeId,
-    );
+            equbTypeId: widget.equbTypeId,
+          );
   }
 
   void _onScroll() {

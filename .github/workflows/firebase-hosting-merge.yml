@@ -18,7 +18,8 @@ jobs:
           else
             cp dart_defines.example.json dart_defines.json
           fi
-      - run: flutter pub get && flutter build web --dart-define-from-file=dart_defines.json
+      # --no-web-resources-cdn: ship CanvasKit locally (required for reliable iOS/Safari).
+      - run: flutter pub get && flutter build web --release --no-web-resources-cdn --dart-define-from-file=dart_defines.json
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

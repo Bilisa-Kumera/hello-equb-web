@@ -101,8 +101,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   }
 
   Future<void> _verifyOtp() async {
-    // New app uses 6-digit OTPs; still accept 4 for any leftover 4-digit codes.
-    if (_otpCode.length != 6 && _otpCode.length != 4) {
+    if (_otpCode.length != 6) {
       setState(() {
         showError = true;
       });
