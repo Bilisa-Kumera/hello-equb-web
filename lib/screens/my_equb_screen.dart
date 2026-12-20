@@ -83,6 +83,14 @@ class PendingEqub {
   bool get isFullyPaid =>
       lastPaidRound >= numberOfEqubers && numberOfEqubers > 0;
 
+  /// Closed equbs stay on My Equbs until the member finishes paying all rounds.
+  bool get keepOnMyEqubs {
+    if (state.trim().toLowerCase() == 'deleted') return false;
+    final completed = status.trim().toLowerCase() == 'completed';
+    if (!completed) return true;
+    return !isFullyPaid;
+  }
+
   /// Earliest payment by [currentUserId] on this equb ≈ when they joined.
   static DateTime? joinedAtFromJson(
       Map<String, dynamic> json, String? currentUserId) {
@@ -115,6 +123,25 @@ class PendingEqub {
 
   /// Last paid-up-to round from joined-list `Payment` rows (no detail fetch).
   static int lastPaidRoundFromJson(Map<String, dynamic> json) {
+    final fromApi = int.tryParse(json['userPaidRound']?.toString() ?? '');
+    if (fromApi != null && fromApi > 0) return fromApi;
+
+    final equbers = json['equbers'];
+    if (equbers is List) {
+      var fromSlot = 0;
+      for (final raw in equbers) {
+        if (raw is! Map) continue;
+        final users = raw['users'];
+        if (users is! List) continue;
+        for (final user in users) {
+          if (user is! Map) continue;
+          final paid = int.tryParse(user['paidRound']?.toString() ?? '') ?? 0;
+          if (paid > fromSlot) fromSlot = paid;
+        }
+      }
+      if (fromSlot > 0) return fromSlot;
+    }
+
     final payments = json['Payment'] ?? json['payments'];
     if (payments is! List || payments.isEmpty) return 0;
 

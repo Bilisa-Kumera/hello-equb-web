@@ -146,6 +146,8 @@ class Equby {
   final String? nextRoundTime;
   final String? nextRoundLotteryType;
   final bool? hasLastRoundWinner;
+  final int? userPaidRound;
+  final bool? userFullyPaid;
 
   Equby({
     this.id,
@@ -169,6 +171,8 @@ class Equby {
     this.nextRoundTime,
     this.nextRoundLotteryType,
     this.hasLastRoundWinner,
+    this.userPaidRound,
+    this.userFullyPaid,
   });
 
   factory Equby.fromJson(Map<String, dynamic> json) => Equby(
@@ -191,6 +195,10 @@ class Equby {
         nextRoundTime: json["nextRoundTime"],
         nextRoundLotteryType: json["nextRoundLotteryType"],
         hasLastRoundWinner: json["hasLastRoundWinner"],
+        userPaidRound: json["userPaidRound"] is num
+            ? (json["userPaidRound"] as num).toInt()
+            : int.tryParse('${json["userPaidRound"] ?? ''}'),
+        userFullyPaid: json["userFullyPaid"] == true,
         equbCategory: json["equbCategory"] != null
             ? EqubCategory.fromJson(json["equbCategory"])
             : null,

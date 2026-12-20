@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:helloequb/core/api_url.dart';
 import 'package:helloequb/screens/my_equb_screen.dart';
 import 'package:helloequb/utils/getx_storage_custom.dart';
-import 'package:helloequb/utils/lang_constants.dart';
 import 'package:helloequb/core/logging/app_logger.dart';
 import 'package:helloequb/utils/secure_storage.dart';
 
@@ -42,10 +41,7 @@ class JoinedEqubsStatusProvider extends ChangeNotifier
   void syncFromPendingEqubs(Iterable<PendingEqub> equbs) {
     if (_hasJoinedEqubs) return;
 
-    final hasActive = equbs.any((equb) {
-      final status = equb.status.trim().toLowerCase();
-      return status.isNotEmpty && status != AppKeys.completed;
-    });
+    final hasActive = equbs.any((equb) => equb.keepOnMyEqubs);
 
     if (hasActive) {
       setHasJoinedEqubs(true);
@@ -93,8 +89,7 @@ class JoinedEqubsStatusProvider extends ChangeNotifier
   }
 
   bool _isActiveJoinedEqub(PendingEqub equb) {
-    final status = equb.status.trim().toLowerCase();
-    return status.isNotEmpty && status != AppKeys.completed;
+    return equb.keepOnMyEqubs;
   }
 
   List<PendingEqub> _parseJoinedEqubs(dynamic raw, {String? userId}) {

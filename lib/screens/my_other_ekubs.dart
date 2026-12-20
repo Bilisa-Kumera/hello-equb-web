@@ -343,8 +343,7 @@ class _ActiveEqubsScreenState extends State<ActiveEqubsScreen>
       if (!mounted || !widget.embedInShell) return;
 
       final active = getMyEqubProvider.equbs
-          .where((equb) =>
-              equb.status.trim().toLowerCase() != AppKeys.completed)
+          .where((equb) => equb.keepOnMyEqubs)
           .toList();
       context.read<JoinedEqubsStatusProvider>().syncFromPendingEqubs(active);
 
@@ -1214,7 +1213,13 @@ class _ActiveEqubsScreenState extends State<ActiveEqubsScreen>
         for (var equb in item.joinedEqubs!) {
           final status = (equb.status ?? '').toString().trim().toLowerCase();
           // Compare using the backend status value, not the localized label.
-          if (status == AppKeys.completed) continue;
+          if (status == AppKeys.completed) {
+            final totalRounds = equb.numberOfEqubers ?? 0;
+            final paidRound = equb.userPaidRound ?? 0;
+            final fullyPaid = equb.userFullyPaid == true ||
+                (totalRounds > 0 && paidRound >= totalRounds);
+            if (fullyPaid) continue;
+          }
 
           mergedList.add(f.UserData(
             id: item.id,
@@ -1313,8 +1318,7 @@ class _ActiveEqubsScreenState extends State<ActiveEqubsScreen>
                   );
                 } else {
                   activeEqubs = snapshot.data!
-                      .where((e) =>
-                          e.status.trim().toLowerCase() != AppKeys.completed)
+                      .where((e) => e.keepOnMyEqubs)
                       .toList();
                   PendingEqub.sortByLatestJoined(activeEqubs);
 

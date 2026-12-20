@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 
 import '../screens/my_equb_screen.dart';
-import '../utils/lang_constants.dart';
 import '../utils/secure_storage.dart';
 
 class GetMyEqubProvider extends ChangeNotifier {
@@ -33,11 +32,7 @@ class GetMyEqubProvider extends ChangeNotifier {
   void _recomputeVisibleEqubs() {
     // Keep active joined equbs visible even when payment math marks them
     // "fully paid" (common on small test equbs / multi-round payments).
-    _visibleEqubs = _equbs
-        .where((e) =>
-            e.status.trim().toLowerCase() != AppKeys.completed &&
-            e.status.trim().toLowerCase() != 'completed')
-        .toList();
+    _visibleEqubs = _equbs.where((e) => e.keepOnMyEqubs).toList();
     PendingEqub.sortByLatestJoined(_visibleEqubs);
   }
 
