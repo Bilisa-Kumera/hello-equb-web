@@ -91,8 +91,6 @@
 
   // Mark that bootstrap JS actually executed (helps debug blank/stuck loaders).
   window.__HELLO_EQUB_BOOTSTRAP_STARTED = Date.now();
-  setStatus("Downloading app…");
-  setDetail("Loading Flutter runtime…");
 
   if (typeof _flutter === "undefined" || !_flutter.loader) {
     showRetry("Flutter loader failed to initialize. Hard-refresh and try again.");
@@ -112,13 +110,6 @@
     flutterConfig.canvasKitMaximumSurfaces = 1;
   }
 
-  setStatus("Downloading graphics engine…");
-  setDetail(
-    onWebKit
-      ? "iPhone / Safari: fetching CanvasKit (this can take a moment)…"
-      : "Fetching CanvasKit — first load may take a few seconds…"
-  );
-
   // If main.dart.js never arrives, surface an error instead of spinning forever.
   armWatchdog(
     150000,
@@ -129,8 +120,6 @@
     var loadResult = _flutter.loader.load({
       config: flutterConfig,
       onEntrypointLoaded: function (engineInitializer) {
-        setStatus("Starting engine…");
-        setDetail("Compiling graphics engine…");
         // initializeEngine can hang forever if .wasm MIME/download fails (Flutter #195983).
         armWatchdog(
           120000,
@@ -142,8 +131,6 @@
             return engineInitializer.initializeEngine(flutterConfig);
           })
           .then(function (appRunner) {
-            setStatus("Opening Hello Equb…");
-            setDetail("Almost ready…");
             return appRunner.runApp();
           })
           .then(function () {

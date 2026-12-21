@@ -3,7 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-flutter build web --release --no-web-resources-cdn \
+# Use the Flutter version pinned in .fvmrc when FVM is installed.
+FLUTTER=(flutter)
+if [[ -f .fvmrc ]] && command -v fvm >/dev/null; then FLUTTER=(fvm flutter); fi
+
+# Start clean so no file from an earlier build (or its .gz copy) is deployed.
+rm -rf build/web
+
+"${FLUTTER[@]}" build web --release --no-web-resources-cdn \
   --dart-define-from-file=dart_defines.json "$@"
 
 python3 - <<'PY'

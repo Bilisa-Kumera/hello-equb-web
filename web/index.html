@@ -152,7 +152,7 @@
     <p id="flutter-loading-brand">Hello Equb</p>
     <div id="flutter-loading-spinner" aria-hidden="true"></div>
     <p id="flutter-loading-status">Loading…</p>
-    <p id="flutter-loading-detail">Preparing the app…</p>
+    <p id="flutter-loading-detail"></p>
     <button id="flutter-loading-retry" type="button" onclick="location.reload()">
       Retry
     </button>
@@ -176,14 +176,6 @@
       var el = document.getElementById('flutter-loading');
       if (el && el.parentNode) el.parentNode.removeChild(el);
     });
-
-    // A slow connection is not an error: just say so and keep loading.
-    window.setTimeout(function () {
-      var detail = document.getElementById('flutter-loading-detail');
-      if (!window.__HELLO_EQUB_BOOTSTRAP_STARTED && detail) {
-        detail.textContent = 'Your connection is slow, still loading…';
-      }
-    }, 12000);
   </script>
   <script src="superapp.js?v=hello-equb-5"></script>
   <!--
