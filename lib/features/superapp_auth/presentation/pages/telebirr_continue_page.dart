@@ -147,8 +147,6 @@ class _TelebirrTokenGateViewState extends State<_TelebirrTokenGateView> {
       _updateStep(1, _StepStatus.success, detail: 'Session active');
       _updateStep(2, _StepStatus.success, detail: 'Already authenticated');
       _updateStep(3, _StepStatus.success, detail: 'Redirecting to home');
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      if (!mounted) return;
       final hasJoined =
           DataController().retrieveData<bool>('hasJoinedEqubs') ?? false;
       context.go(hasJoined ? '/my-equbs' : '/home');
@@ -225,8 +223,6 @@ class _TelebirrTokenGateViewState extends State<_TelebirrTokenGateView> {
     // ── Step 3: navigate ──────────────────────────────────────────────────────
     _updateStep(3, _StepStatus.success, detail: 'Redirecting to home');
     AppLogger.success('Telebirr: auto-login complete, navigating to /home');
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
     final hasJoined =
         DataController().retrieveData<bool>('hasJoinedEqubs') ?? false;
     context.go(hasJoined ? '/my-equbs' : '/home');
