@@ -99,8 +99,9 @@
 
   var onWebKit = isAppleWebKitEngine();
   var flutterConfig = {
-    // Full variant works on Safari / all iOS browsers (WebKit).
-    canvasKitVariant: "full",
+    // Safari / iOS (WebKit) needs the full variant. Elsewhere "auto" picks the
+    // much smaller Chromium build when the webview supports it (Android).
+    canvasKitVariant: onWebKit ? "full" : "auto",
     // Prefer self-hosted CanvasKit (not gstatic CDN) — critical on iOS.
     canvasKitBaseUrl: resolveCanvasKitBaseUrl(),
   };
