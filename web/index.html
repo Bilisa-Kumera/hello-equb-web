@@ -33,6 +33,7 @@
   <link rel="shortcut icon" type="image/png" href="favicon.png?v=hello-equb-1">
 
   <title>Hello Equb</title>
+  <meta name="theme-color" content="#f8faff">
   <link rel="manifest" href="manifest.json">
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
 
@@ -43,12 +44,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <style>
+    /* Colours mirror AppColors (primary #00BF62, softBlueBackground #F8FAFF). */
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #0f3d2e;
+      background: #f8faff;
       overflow: hidden;
     }
 
@@ -60,11 +62,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
       padding: 24px;
       box-sizing: border-box;
-      background: linear-gradient(160deg, #0f3d2e 0%, #1a5c45 55%, #0f3d2e 100%);
-      color: #ffffff;
+      background: radial-gradient(circle at 50% 42%, #e3f8ee 0%, #f8faff 62%);
+      color: #1e232c;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       text-align: center;
       transition: opacity 0.3s ease;
@@ -75,56 +76,72 @@
       pointer-events: none;
     }
 
-    #flutter-loading-logo {
-      width: 72px;
-      height: 72px;
-      border-radius: 18px;
-      object-fit: cover;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    #flutter-loading-brand {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      margin: 0;
+    #flutter-loading-emblem {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     #flutter-loading-spinner {
-      width: 36px;
-      height: 36px;
-      border: 3px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #ffffff;
+      position: absolute;
+      inset: 0;
+      border: 4px solid rgba(0, 191, 98, 0.14);
+      border-top-color: #00bf62;
       border-radius: 50%;
-      animation: flutter-spin 0.85s linear infinite;
-      margin-top: 8px;
+      animation: flutter-spin 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    }
+
+    #flutter-loading-disc {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0, 191, 98, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: flutter-breathe 2s ease-in-out infinite;
+    }
+
+    #flutter-loading-logo {
+      width: 96px;
+      height: 96px;
+    }
+
+    #flutter-loading-brand {
+      margin: 24px 0 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
     }
 
     #flutter-loading-status {
-      margin: 4px 0 0;
-      font-size: 15px;
-      font-weight: 600;
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: #6e7179;
     }
 
     #flutter-loading-detail {
-      margin: 0;
+      margin: 8px 0 0;
       max-width: 280px;
       font-size: 13px;
       line-height: 1.4;
-      color: rgba(255, 255, 255, 0.75);
+      color: #6e7179;
       min-height: 1.4em;
     }
 
     #flutter-loading-retry {
       display: none;
-      margin-top: 8px;
-      padding: 12px 22px;
+      margin-top: 12px;
+      padding: 13px 34px;
       border: 0;
-      border-radius: 10px;
-      background: #ffffff;
-      color: #0f3d2e;
-      font-size: 14px;
+      border-radius: 12px;
+      background: #00bf62;
+      color: #ffffff;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       align-items: center;
@@ -135,10 +152,14 @@
       to { transform: rotate(360deg); }
     }
 
+    @keyframes flutter-breathe {
+      50% { transform: scale(1.04); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      #flutter-loading-spinner {
+      #flutter-loading-spinner,
+      #flutter-loading-disc {
         animation: none;
-        border-top-color: rgba(255, 255, 255, 0.7);
       }
       #flutter-loading {
         transition: none;
@@ -148,9 +169,13 @@
 </head>
 <body>
   <div id="flutter-loading" role="status" aria-live="polite">
-    <img id="flutter-loading-logo" src="icons/Icon-192.png?v=hello-equb-1" alt="Hello Equb" width="72" height="72">
+    <div id="flutter-loading-emblem">
+      <div id="flutter-loading-spinner" aria-hidden="true"></div>
+      <div id="flutter-loading-disc">
+        <img id="flutter-loading-logo" src="icons/Icon-192.png?v=hello-equb-1" alt="" width="96" height="96">
+      </div>
+    </div>
     <p id="flutter-loading-brand">Hello Equb</p>
-    <div id="flutter-loading-spinner" aria-hidden="true"></div>
     <p id="flutter-loading-status">Loading…</p>
     <p id="flutter-loading-detail"></p>
     <button id="flutter-loading-retry" type="button" onclick="location.reload()">
