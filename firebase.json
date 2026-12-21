@@ -24,7 +24,7 @@
         ]
       },
       {
-        "source": "/canvaskit/**",
+        "source": "/canvaskit*/**",
         "headers": [
           {
             "key": "Cache-Control",

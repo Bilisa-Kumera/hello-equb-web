@@ -162,18 +162,27 @@
     // Used by the SuperApp debug overlay to correlate timings without console access.
     window.__SUPERAPP_BOOT_TS = Date.now();
 
-    // If flutter_bootstrap.js never runs (parse error / blocked), stop spinning forever.
-    window.setTimeout(function () {
-      if (window.__HELLO_EQUB_BOOTSTRAP_STARTED) return;
+    function showBootProblem(message) {
       var status = document.getElementById('flutter-loading-status');
       var detail = document.getElementById('flutter-loading-detail');
       var retry = document.getElementById('flutter-loading-retry');
       if (status) status.textContent = 'Could not start Hello Equb';
-      if (detail) {
-        detail.textContent =
-          'Bootstrap script did not start. Hard-refresh (clear cache) or check that flutter_bootstrap.js is deployed from a fresh flutter build.';
-      }
+      if (detail) detail.textContent = message;
       if (retry) retry.style.display = 'inline-flex';
+    }
+
+    // Once Flutter has drawn, never leave the loader (or an error) covering it.
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('flutter-loading');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
+
+    // A slow connection is not an error: just say so and keep loading.
+    window.setTimeout(function () {
+      var detail = document.getElementById('flutter-loading-detail');
+      if (!window.__HELLO_EQUB_BOOTSTRAP_STARTED && detail) {
+        detail.textContent = 'Your connection is slow, still loading…';
+      }
     }, 12000);
   </script>
   <script src="superapp.js?v=hello-equb-5"></script>
@@ -183,6 +192,6 @@
     and look "stuck" on the initial Preparing text if the script fails quietly.
     Build with: flutter build web --release --no-web-resources-cdn
   -->
-  <script src="flutter_bootstrap.js"></script>
+  <script src="flutter_bootstrap.js" onerror="showBootProblem('Download failed. Check your connection and tap Retry.')"></script>
 </body>
 </html>

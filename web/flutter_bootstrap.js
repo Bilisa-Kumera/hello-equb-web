@@ -121,7 +121,7 @@
 
   // If main.dart.js never arrives, surface an error instead of spinning forever.
   armWatchdog(
-    40000,
+    150000,
     "Timed out while downloading the app. Check network, then tap Retry. If this keeps happening, the server may not be serving canvaskit.wasm correctly."
   );
 
@@ -133,7 +133,7 @@
         setDetail("Compiling graphics engine…");
         // initializeEngine can hang forever if .wasm MIME/download fails (Flutter #195983).
         armWatchdog(
-          60000,
+          120000,
           "Graphics engine did not finish loading. On iPhone this is often a CanvasKit (.wasm) download or MIME-type problem. Tap Retry, or ask the host to serve *.wasm as application/wasm."
         );
 
