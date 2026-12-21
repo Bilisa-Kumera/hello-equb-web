@@ -91,6 +91,10 @@ flutter:
     - assets/
     - shorebird.yaml
   fonts:
+    # Bundled so the web engine does not fetch it from fonts.gstatic.com at startup.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
     - family: poppins
       fonts:
         - asset: assets/fonts/Poppins-Regular.ttf
