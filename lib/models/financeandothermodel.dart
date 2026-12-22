@@ -135,6 +135,7 @@ class Equby {
   final String? status;
   final String? state;
   final String? startDate;
+  final String? endDate;
   final EqubCategory? equbCategory;
   final EqubType? equbType;
   final String? equbTypeId;
@@ -160,6 +161,7 @@ class Equby {
     this.status,
     this.state,
     this.startDate,
+    this.endDate,
     this.equbCategory,
     this.equbType,
     this.equbTypeId,
@@ -185,7 +187,8 @@ class Equby {
         equbAmount: json["equbAmount"],
         status: json["status"],
         state: json["state"],
-        startDate: json["startDate"],
+        startDate: json["startDate"]?.toString(),
+        endDate: json["endDate"]?.toString(),
         equbCategoryId: json["equbCategoryId"],
         equbTypeId: json["equbTypeId"],
         other: json["other"],
@@ -218,6 +221,7 @@ class Equby {
         "status": status,
         "state": state,
         "startDate": startDate,
+        "endDate": endDate,
         "equbCategoryId": equbCategoryId,
         "equbTypeId": equbTypeId,
         "other": other,

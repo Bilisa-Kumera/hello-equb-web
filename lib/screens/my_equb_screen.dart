@@ -1,5 +1,7 @@
 // ignore_for_file: deprecated_member_use, use_build_context_synchronously
 
+import 'package:helloequb/utils/my_equbs_visibility.dart';
+
 class PendingEqub {
   final String id;
   final String name;
@@ -83,12 +85,21 @@ class PendingEqub {
   bool get isFullyPaid =>
       lastPaidRound >= numberOfEqubers && numberOfEqubers > 0;
 
-  /// Closed equbs stay on My Equbs until the member finishes paying all rounds.
+  /// Unpaid equbs stay on My Equbs. Fully paid equbs leave when completed, or
+  /// when still open and the end date is at least 2 days past.
   bool get keepOnMyEqubs {
-    if (state.trim().toLowerCase() == 'deleted') return false;
-    final completed = status.trim().toLowerCase() == 'completed';
-    if (!completed) return true;
-    return !isFullyPaid;
+    return keepEqubOnMyEqubs(
+      status: status,
+      state: state,
+      fullyPaid: isFullyPaid,
+      endDate: resolveMyEqubsEndDate(
+        endDate: endDate,
+        startDate: startDate,
+        numberOfRounds: numberOfEqubers,
+        intervalDays: equbType?.interval,
+        typeName: equbType?.name,
+      ),
+    );
   }
 
   /// Earliest payment by [currentUserId] on this equb ≈ when they joined.

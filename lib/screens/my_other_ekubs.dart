@@ -33,6 +33,7 @@ import 'package:helloequb/utils/getx_storage_custom.dart' show DataController;
 import 'package:helloequb/utils/lang_constants.dart' show AppKeys;
 import 'package:helloequb/utils/equb_type_localization.dart';
 import 'package:helloequb/utils/equb_date_utils.dart';
+import 'package:helloequb/utils/my_equbs_visibility.dart';
 import 'package:helloequb/utils/main_nav_helper.dart';
 
 import '../utils/secure_storage.dart';
@@ -1211,15 +1212,23 @@ class _ActiveEqubsScreenState extends State<ActiveEqubsScreen>
     for (var item in activeEqubs) {
       if (item.joinedEqubs != null) {
         for (var equb in item.joinedEqubs!) {
-          final status = (equb.status ?? '').toString().trim().toLowerCase();
-          // Compare using the backend status value, not the localized label.
-          if (status == AppKeys.completed) {
-            final totalRounds = equb.numberOfEqubers ?? 0;
-            final paidRound = equb.userPaidRound ?? 0;
-            final fullyPaid = equb.userFullyPaid == true ||
-                (totalRounds > 0 && paidRound >= totalRounds);
-            if (fullyPaid) continue;
-          }
+          final totalRounds = equb.numberOfEqubers ?? 0;
+          final paidRound = equb.userPaidRound ?? 0;
+          final fullyPaid = equb.userFullyPaid == true ||
+              (totalRounds > 0 && paidRound >= totalRounds);
+          final keep = keepEqubOnMyEqubs(
+            status: equb.status ?? '',
+            state: equb.state ?? 'active',
+            fullyPaid: fullyPaid,
+            endDate: resolveMyEqubsEndDate(
+              endDate: DateTime.tryParse(equb.endDate ?? ''),
+              startDate: DateTime.tryParse(equb.startDate ?? ''),
+              numberOfRounds: totalRounds,
+              intervalDays: equb.equbType?.interval,
+              typeName: equb.equbType?.name,
+            ),
+          );
+          if (!keep) continue;
 
           mergedList.add(f.UserData(
             id: item.id,
